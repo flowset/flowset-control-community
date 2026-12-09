@@ -32,8 +32,7 @@ import io.flowset.control.exception.RemoteProcessEngineException;
 import io.flowset.control.property.UiProperties;
 import io.flowset.control.restsupport.camunda.ResourceReport;
 import io.flowset.control.security.SecuritySupport;
-import io.flowset.control.security.accesscontext.decisiondefinition.DecisionDefinitionDeployAccessContext;
-import io.flowset.control.security.accesscontext.processdefinition.ProcessDefinitionDeployAccessContext;
+import io.flowset.control.security.accesscontext.deployment.DeploymentCreateAccessContext;
 import io.flowset.control.service.deployment.DeploymentContext;
 import io.flowset.control.service.deployment.DeploymentService;
 import io.flowset.control.entity.deployment.DeploymentResourceStatus;
@@ -142,15 +141,12 @@ public class DeploymentUploadView extends StandardView {
 
     protected boolean deployAttempted = false;
 
-    protected boolean canDeployProcesses;
-
-    protected boolean canDeployDecisions;
+    protected boolean deployPermitted;
 
     @Subscribe
     public void onInit(final InitEvent event) {
-        canDeployProcesses = securitySupport.isActionPermitted(new ProcessDefinitionDeployAccessContext());
-        canDeployDecisions = securitySupport.isActionPermitted(new DecisionDefinitionDeployAccessContext());
-        okBtn.setVisible(canDeploy());
+        deployPermitted = securitySupport.isActionPermitted(new DeploymentCreateAccessContext());
+        okBtn.setVisible(deployPermitted);
         initFilesUpload();
         initDeploymentNameField();
         initTenantInfo();
@@ -184,29 +180,15 @@ public class DeploymentUploadView extends StandardView {
     protected void initFilesUpload() {
         filesUpload.setMaxFileSize((int) Math.min(Integer.MAX_VALUE, getMaxFileSizeBytes()));
 
-        String formats = getAllowedResourceTypes().stream()
+        String formats = Arrays.stream(DeploymentResourceType.values())
                 .filter(type -> type != DeploymentResourceType.OTHER)
                 .map(type -> messages.getMessage(type))
                 .collect(Collectors.joining(", "));
         filesUploadHelperText.setText(messageBundle.formatMessage("filesUpload.helperText",
                 formats, getMaxFiles(), formatSizeInMb(getMaxFileSizeBytes())));
 
-        noDeployPermissionInfo.setVisible(!canDeploy());
+        noDeployPermissionInfo.setVisible(!deployPermitted);
         updateUploadState();
-    }
-
-    protected boolean canDeploy() {
-        return canDeployProcesses || canDeployDecisions;
-    }
-
-    protected List<DeploymentResourceType> getAllowedResourceTypes() {
-        return Arrays.stream(DeploymentResourceType.values())
-                .filter(type -> switch (type) {
-                    case BPMN -> canDeployProcesses;
-                    case DMN -> canDeployDecisions;
-                    default -> canDeploy();
-                })
-                .toList();
     }
 
     @Subscribe("filesUpload")
@@ -504,12 +486,6 @@ public class DeploymentUploadView extends StandardView {
             if (nameCounts.getOrDefault(normalizeName(file.getName()), 0L) > 1) {
                 errors.add(messageBundle.getMessage("validation.duplicateName"));
             }
-            if (file.getType() == DeploymentResourceType.BPMN && !canDeployProcesses) {
-                errors.add(messageBundle.getMessage("noProcessDeployPermission"));
-            }
-            if (file.getType() == DeploymentResourceType.DMN && !canDeployDecisions) {
-                errors.add(messageBundle.getMessage("noDecisionDeployPermission"));
-            }
             file.setViewErrors(errors);
         }
         refreshFiles();
@@ -623,7 +599,7 @@ public class DeploymentUploadView extends StandardView {
     }
 
     protected void updateUploadState() {
-        filesUpload.setEnabled(canDeploy() && uploadedFiles.size() < getMaxFiles());
+        filesUpload.setEnabled(deployPermitted && uploadedFiles.size() < getMaxFiles());
     }
 
     protected boolean hasErrors() {

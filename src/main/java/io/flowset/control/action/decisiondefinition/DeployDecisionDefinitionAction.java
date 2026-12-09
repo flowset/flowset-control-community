@@ -7,7 +7,7 @@ package io.flowset.control.action.decisiondefinition;
 
 import com.vaadin.flow.component.Component;
 import io.flowset.control.entity.engine.EngineType;
-import io.flowset.control.security.accesscontext.decisiondefinition.DecisionDefinitionDeployAccessContext;
+import io.flowset.control.security.accesscontext.deployment.DeploymentCreateAccessContext;
 import io.flowset.control.service.engine.EngineService;
 import io.flowset.control.view.deploymentupload.DeploymentUploadView;
 import io.jmix.core.AccessManager;
@@ -38,7 +38,7 @@ public class DeployDecisionDefinitionAction extends SecuredBaseAction<DeployDeci
 
     @Autowired
     protected void setAccessManager(AccessManager accessManager) {
-        DecisionDefinitionDeployAccessContext context = new DecisionDefinitionDeployAccessContext();
+        DeploymentCreateAccessContext context = new DeploymentCreateAccessContext();
         accessManager.applyRegisteredConstraints(context);
 
         visibleByActionUiPermission = context.isPermitted();

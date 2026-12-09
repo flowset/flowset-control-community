@@ -9,8 +9,8 @@ package io.flowset.control.security;
  * Holds names of permissions giving access to specific actions.
  */
 public interface SpecificPermissions {
-    // Decisions
-    String DECISION_DEFINITION_DEPLOY = "decisionDefinition.deploy";
+    // Deployments
+    String DEPLOYMENT_CREATE = "deployment.create";
 
     // BPM engines
     String ENGINE_MARK_AS_DEFAULT = "engine.markAsDefault";
@@ -28,7 +28,6 @@ public interface SpecificPermissions {
 
     // Process definitions
     String PROCESS_DEFINITION_ACTIVATE = "processDefinition.activate";
-    String PROCESS_DEFINITION_DEPLOY = "processDefinition.deploy";
     String PROCESS_DEFINITION_MIGRATE = "processDefinition.migrate";
     String PROCESS_DEFINITION_START = "processDefinition.start";
     String PROCESS_DEFINITION_SUSPEND = "processDefinition.suspend";

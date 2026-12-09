@@ -13,9 +13,9 @@ import io.flowset.control.test_support.engine.external.ExternalEngine;
 import io.flowset.control.test_support.engine.external.RunningExternalEngine;
 import io.flowset.control.test_support.engine.external.WithRunningExternalEngine;
 import io.flowset.control.test_support.security.TestUiPermissionFullAccessReadRole;
+import io.flowset.control.test_support.security.role.deployment.TestDeploymentCreatePermissionRole;
 import io.flowset.control.test_support.security.role.processdefinition.TestProcessDefinitionActivatePermissionRole;
 import io.flowset.control.test_support.security.role.processdefinition.TestProcessDefinitionDeletePermissionRole;
-import io.flowset.control.test_support.security.role.processdefinition.TestProcessDefinitionDeployPermissionRole;
 import io.flowset.control.test_support.security.role.processdefinition.TestProcessDefinitionDetailAccessRole;
 import io.flowset.control.test_support.security.role.processdefinition.TestProcessDefinitionListNoDetailViewRole;
 import io.flowset.control.test_support.security.role.processdefinition.TestProcessDefinitionMigratePermissionRole;
@@ -443,7 +443,7 @@ public class ProcessDefinitionListViewActionSecurityUiTest extends AbstractCamun
                         Named.of("hidden", false)
                 ),
                 Arguments.of(
-                        Named.of("with deploy permission", TestProcessDefinitionDeployPermissionRole.class),
+                        Named.of("with deploy permission", TestDeploymentCreatePermissionRole.class),
                         Named.of("visible", true)
                 )
         );

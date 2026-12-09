@@ -8,6 +8,7 @@ package io.flowset.control.view.specificresourcepolicymodeldetail;
 import com.vaadin.flow.component.AbstractField;
 import io.flowset.control.entity.UserTaskData;
 import io.flowset.control.entity.decisiondefinition.DecisionDefinitionData;
+import io.flowset.control.entity.deployment.DeploymentData;
 import io.flowset.control.entity.engine.BpmEngine;
 import io.flowset.control.entity.incident.IncidentData;
 import io.flowset.control.entity.job.JobData;
@@ -59,6 +60,7 @@ public class ControlSpecificResourcePolicyModelDetailView extends SpecificResour
                 case "engine" -> entityClass = BpmEngine.class;
                 case "processInstance" -> entityClass = ProcessInstanceData.class;
                 case "decisionDefinition" -> entityClass = DecisionDefinitionData.class;
+                case "deployment" -> entityClass = DeploymentData.class;
                 default -> {}
             }
 

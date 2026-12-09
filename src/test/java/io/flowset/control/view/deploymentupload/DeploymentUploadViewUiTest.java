@@ -8,16 +8,23 @@ package io.flowset.control.view.deploymentupload;
 import io.flowset.control.FlowsetControlApplication;
 import io.flowset.control.entity.deployment.DeploymentResourceStatus;
 import io.flowset.control.entity.deployment.DeploymentResourceType;
+import io.flowset.control.test_support.ControlTestDataCreator;
 import io.flowset.control.test_support.FlowsetControlTestConfiguration;
+import io.flowset.control.test_support.security.TestUiPermissionFullAccessReadRole;
+import io.flowset.control.test_support.security.role.deployment.TestDeploymentCreatePermissionRole;
+import io.jmix.core.Messages;
+import io.jmix.core.security.SystemAuthenticator;
 import io.jmix.flowui.ViewNavigators;
 import io.jmix.flowui.testassist.FlowuiTestAssistConfiguration;
 import io.jmix.flowui.testassist.UiTest;
 import io.jmix.flowui.testassist.UiTestUtils;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
@@ -43,12 +50,69 @@ class DeploymentUploadViewUiTest {
     @Autowired
     ViewNavigators viewNavigators;
 
+    @Autowired
+    SystemAuthenticator systemAuthenticator;
+
+    @Autowired
+    ControlTestDataCreator controlTestDataCreator;
+
+    @Autowired
+    Messages messages;
+
+    @Autowired
+    JdbcTemplate jdbcTemplate;
+
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("main.datasource.url", () -> "jdbc:hsqldb:mem:deployment-upload-ui");
         registry.add("main.datasource.username", () -> "sa");
         registry.add("main.datasource.password", () -> "");
         registry.add("main.datasource.driver-class-name", () -> "org.hsqldb.jdbc.JDBCDriver");
+    }
+
+    @AfterEach
+    void tearDown() {
+        jdbcTemplate.update("delete from SEC_ROLE_ASSIGNMENT where USERNAME like 'test-user-deployment-upload-%'");
+        jdbcTemplate.update("delete from SEC_RESOURCE_POLICY where ROLE_ID in"
+                + " (select ID from SEC_RESOURCE_ROLE where CODE like 'test-%')");
+        jdbcTemplate.update("delete from SEC_RESOURCE_ROLE where CODE like 'test-%'");
+        jdbcTemplate.update("delete from USER_ where USERNAME like 'test-user-deployment-upload-%'");
+    }
+
+    @Test
+    @DisplayName("Deployment create permission: upload and deploy are available, the hint lists BPMN and DMN")
+    void givenUserWithDeploymentCreatePermission_thenUploadAndDeployAvailable() {
+        controlTestDataCreator.createUser("test-user-deployment-upload-create", "test-passwd",
+                TestDeploymentCreatePermissionRole.class);
+
+        systemAuthenticator.runWithUser("test-user-deployment-upload-create", () -> {
+            DeploymentUploadView view = openView();
+
+            assertThat(view.okBtn.isVisible()).isTrue();
+            assertThat(view.filesUpload.isEnabled()).isTrue();
+            assertThat(view.noDeployPermissionInfo.isVisible()).isFalse();
+            assertThat(view.filesUploadHelperText.getText())
+                    .contains(messages.getMessage(DeploymentResourceType.BPMN))
+                    .contains(messages.getMessage(DeploymentResourceType.DMN));
+        });
+    }
+
+    @Test
+    @DisplayName("No deployment create permission: upload and deploy are unavailable, the hint still lists every type")
+    void givenUserWithoutDeploymentCreatePermission_thenUploadAndDeployUnavailable() {
+        controlTestDataCreator.createUser("test-user-deployment-upload-no-create", "test-passwd",
+                TestUiPermissionFullAccessReadRole.class);
+
+        systemAuthenticator.runWithUser("test-user-deployment-upload-no-create", () -> {
+            DeploymentUploadView view = openView();
+
+            assertThat(view.okBtn.isVisible()).isFalse();
+            assertThat(view.filesUpload.isEnabled()).isFalse();
+            assertThat(view.noDeployPermissionInfo.isVisible()).isTrue();
+            assertThat(view.filesUploadHelperText.getText())
+                    .contains(messages.getMessage(DeploymentResourceType.BPMN))
+                    .contains(messages.getMessage(DeploymentResourceType.DMN));
+        });
     }
 
     @Test

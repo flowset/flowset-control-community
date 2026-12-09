@@ -179,12 +179,12 @@ The number and the size of the files are limited by the following application pr
 The deployment name is set to the name of the first BPMN file by default and can be changed. If **Skip unchanged resources** is selected, a resource is deployed only if it differs from the latest deployed version with the same name.
 Select a file in the grid to preview its content (diagram, decision table, form, image or source).
 
-**Checks.** The file type is defined by the extension; an empty file, a file that is too large, a duplicate file name, or a file you are not permitted to deploy gets the **Error (N)** status. Clicking the status opens the list of the problems. The content of the files is checked by the engine on deployment.
+**Checks.** The file type is defined by the extension; an empty file, a file that is too large or a duplicate file name gets the **Error (N)** status. Clicking the status opens the list of the problems. The content of the files is checked by the engine on deployment.
 
 **Result.** Clicking **Deploy** sends the files to the engine, which creates a deployment only if it accepts all of them. If the engine rejects a file, nothing is deployed: the file gets the **Error** status with the number of problems, clicking the status opens the full report, and the other files are marked as **Not checked**, because the engine stops at the first rejected file.
 After a successful deployment, the details of the created deployment are opened and a notification shows the number of the deployed processes, decisions and forms.
 
-**Permissions.** The **Create** button is available to users permitted to deploy processes or decisions. BPMN files require the permission to deploy processes, DMN files require the permission to deploy decisions; other resources can be deployed with either of them.
+**Permissions.** The **Create** and **Deploy** buttons are available to users with the permission to create deployments (`deployment.create`). The permission covers every resource type.
 
 #### Starting a Process <a name="starting-a-process"></a>
 

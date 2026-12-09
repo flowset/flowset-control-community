@@ -10,6 +10,7 @@ import io.flowset.control.entity.deployment.DeploymentResource;
 import io.flowset.control.entity.filter.DeploymentFilter;
 import io.flowset.control.security.SecuredEntityLoad;
 import io.flowset.control.security.SecuredEntityOperation;
+import io.flowset.control.security.SpecificPermissions;
 import io.jmix.core.security.EntityOp;
 import org.camunda.bpm.engine.repository.DeploymentWithDefinitions;
 import org.springframework.core.io.Resource;
@@ -28,6 +29,7 @@ public interface DeploymentService {
      * @param context a context containing business process filename and content that should be deployed.
      * @return deployment result including information about deployed processes
      */
+    @SecuredEntityOperation(specificPermission = SpecificPermissions.DEPLOYMENT_CREATE)
     DeploymentWithDefinitions createDeployment(DeploymentContext context);
 
     /**

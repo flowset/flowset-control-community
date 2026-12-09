@@ -7,8 +7,7 @@ package io.flowset.control.action.deployment;
 
 import com.vaadin.flow.component.Component;
 import io.flowset.control.entity.engine.EngineType;
-import io.flowset.control.security.accesscontext.decisiondefinition.DecisionDefinitionDeployAccessContext;
-import io.flowset.control.security.accesscontext.processdefinition.ProcessDefinitionDeployAccessContext;
+import io.flowset.control.security.accesscontext.deployment.DeploymentCreateAccessContext;
 import io.flowset.control.service.engine.EngineService;
 import io.flowset.control.view.deploymentupload.DeploymentUploadView;
 import io.jmix.core.AccessManager;
@@ -21,8 +20,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import static io.jmix.flowui.component.UiComponentUtils.getCurrentView;
 
 /**
- * Opens the {@link DeploymentUploadView}. The action is visible only to the users that are permitted to deploy
- * processes or decisions.
+ * Opens the {@link DeploymentUploadView}. The action is visible only to the users that are permitted to create
+ * deployments.
  */
 @ActionType(UploadDeploymentAction.ID)
 public class UploadDeploymentAction extends SecuredBaseAction<UploadDeploymentAction> implements ExecutableAction {
@@ -44,13 +43,10 @@ public class UploadDeploymentAction extends SecuredBaseAction<UploadDeploymentAc
 
     @Autowired
     protected void setAccessManager(AccessManager accessManager) {
-        ProcessDefinitionDeployAccessContext processContext = new ProcessDefinitionDeployAccessContext();
-        accessManager.applyRegisteredConstraints(processContext);
+        DeploymentCreateAccessContext context = new DeploymentCreateAccessContext();
+        accessManager.applyRegisteredConstraints(context);
 
-        DecisionDefinitionDeployAccessContext decisionContext = new DecisionDefinitionDeployAccessContext();
-        accessManager.applyRegisteredConstraints(decisionContext);
-
-        visibleByActionUiPermission = processContext.isPermitted() || decisionContext.isPermitted();
+        visibleByActionUiPermission = context.isPermitted();
     }
 
     @Autowired

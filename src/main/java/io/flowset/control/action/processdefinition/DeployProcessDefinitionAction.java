@@ -7,7 +7,7 @@ package io.flowset.control.action.processdefinition;
 
 import com.vaadin.flow.component.Component;
 import io.flowset.control.entity.engine.EngineType;
-import io.flowset.control.security.accesscontext.processdefinition.ProcessDefinitionDeployAccessContext;
+import io.flowset.control.security.accesscontext.deployment.DeploymentCreateAccessContext;
 import io.flowset.control.service.engine.EngineService;
 import io.flowset.control.view.deploymentupload.DeploymentUploadView;
 import io.jmix.core.AccessManager;
@@ -39,7 +39,7 @@ public class DeployProcessDefinitionAction extends SecuredBaseAction<DeployProce
 
     @Autowired
     protected void setAccessManager(AccessManager accessManager) {
-        ProcessDefinitionDeployAccessContext context = new ProcessDefinitionDeployAccessContext();
+        DeploymentCreateAccessContext context = new DeploymentCreateAccessContext();
         accessManager.applyRegisteredConstraints(context);
 
         visibleByActionUiPermission = context.isPermitted();

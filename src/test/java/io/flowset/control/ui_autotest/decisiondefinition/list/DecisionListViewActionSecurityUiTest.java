@@ -14,8 +14,8 @@ import io.flowset.control.test_support.engine.external.RunningExternalEngine;
 import io.flowset.control.test_support.engine.external.WithRunningExternalEngine;
 import io.flowset.control.test_support.security.TestUiPermissionFullAccessReadRole;
 import io.flowset.control.test_support.security.role.decisiondefinition.TestDecisionDefinitionDetailAccessRole;
-import io.flowset.control.test_support.security.role.decisiondefinition.TestDecisionDefinitionDeployPermissionRole;
 import io.flowset.control.test_support.security.role.decisiondefinition.TestDecisionDefinitionListNoDetailViewRole;
+import io.flowset.control.test_support.security.role.deployment.TestDeploymentCreatePermissionRole;
 import io.flowset.control.test_support.ui.view.MainView;
 import io.flowset.control.test_support.ui.view.decisiondefinition.DecisionDefinitionListView;
 import org.junit.jupiter.api.AfterEach;
@@ -175,7 +175,7 @@ public class DecisionListViewActionSecurityUiTest extends AbstractCamunda7UiTest
                         Named.of("hidden", false)
                 ),
                 Arguments.of(
-                        Named.of("with deploy permission", TestDecisionDefinitionDeployPermissionRole.class),
+                        Named.of("with deploy permission", TestDeploymentCreatePermissionRole.class),
                         Named.of("visible", true)
                 )
         );

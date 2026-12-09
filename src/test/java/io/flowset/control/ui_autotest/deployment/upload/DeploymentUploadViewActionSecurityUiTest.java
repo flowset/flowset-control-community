@@ -8,8 +8,7 @@ package io.flowset.control.ui_autotest.deployment.upload;
 import io.flowset.control.security.UiMinimalRole;
 import io.flowset.control.test_support.AbstractUiTest;
 import io.flowset.control.test_support.ControlTestDataCreator;
-import io.flowset.control.test_support.security.role.decisiondefinition.TestDecisionDefinitionDeployPermissionRole;
-import io.flowset.control.test_support.security.role.processdefinition.TestProcessDefinitionDeployPermissionRole;
+import io.flowset.control.test_support.security.role.deployment.TestDeploymentCreatePermissionRole;
 import io.flowset.control.test_support.security.role.processdefinition.TestProcessDefinitionDetailAccessRole;
 import io.flowset.control.test_support.ui.view.deploymentupload.DeploymentUploadView;
 import org.junit.jupiter.api.AfterEach;
@@ -99,15 +98,11 @@ public class DeploymentUploadViewActionSecurityUiTest extends AbstractUiTest {
     private static Stream<Arguments> deployButtonVisibilitySource() {
         return Stream.of(
                 Arguments.of(
-                        Named.of("without deploy permissions", TestProcessDefinitionDetailAccessRole.class),
+                        Named.of("without deployment create permission", TestProcessDefinitionDetailAccessRole.class),
                         Named.of("hidden", false)
                 ),
                 Arguments.of(
-                        Named.of("with process deploy permission", TestProcessDefinitionDeployPermissionRole.class),
-                        Named.of("visible", true)
-                ),
-                Arguments.of(
-                        Named.of("with decision deploy permission", TestDecisionDefinitionDeployPermissionRole.class),
+                        Named.of("with deployment create permission", TestDeploymentCreatePermissionRole.class),
                         Named.of("visible", true)
                 )
         );
