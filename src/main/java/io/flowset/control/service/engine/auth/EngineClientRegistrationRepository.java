@@ -68,6 +68,16 @@ public class EngineClientRegistrationRepository implements ClientRegistrationRep
         clientRegistrations.remove(engineId.toString());
     }
 
+    /**
+     * Checks whether the client registration of a BPM engine is in the cache. Does not load the engine.
+     *
+     * @param engineId the id of the BPM engine
+     * @return {@code true} if the client registration of the engine is cached
+     */
+    public boolean isRegistrationCached(UUID engineId) {
+        return clientRegistrations.containsKey(engineId.toString());
+    }
+
     @Nullable
     protected ClientRegistration createEngineClientRegistration(String registrationId) {
         UUID engineId;

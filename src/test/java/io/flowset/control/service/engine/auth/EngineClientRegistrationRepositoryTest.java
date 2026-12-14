@@ -155,6 +155,23 @@ public class EngineClientRegistrationRepositoryTest extends AbstractIntegrationT
         assertThat(registration.getScopes()).containsExactlyInAnyOrder("openid", "profile", "email");
     }
 
+    @Test
+    @DisplayName("Cached client registration is evicted when the BPM engine is updated")
+    void givenCachedRegistration_whenEngineUpdated_thenRegistrationIsEvicted() {
+        //given
+        BpmEngine engine = createOAuth2Engine("control-secret");
+        engineClientRegistrationRepository.findByRegistrationId(engine.getId().toString());
+        boolean cachedBeforeUpdate = engineClientRegistrationRepository.isRegistrationCached(engine.getId());
+
+        //when
+        engine.setOauth2ClientSecret("updated-secret");
+        dataManager.save(engine);
+
+        //then
+        assertThat(cachedBeforeUpdate).isTrue();
+        assertThat(engineClientRegistrationRepository.isRegistrationCached(engine.getId())).isFalse();
+    }
+
     BpmEngine createOAuth2Engine(String clientSecret) {
         return createOAuth2Engine(clientSecret, "openid profile");
     }

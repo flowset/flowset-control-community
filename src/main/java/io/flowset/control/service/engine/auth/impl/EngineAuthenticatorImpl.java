@@ -232,7 +232,9 @@ public class EngineAuthenticatorImpl implements EngineAuthenticator {
     }
 
     protected void invalidateOAuthClient(UUID engineId) {
-        oauth2AuthorizedClientService.removeAuthorizedClient(engineId.toString(), CONTROL_SYSTEM_USER);
+        if (engineClientRegistrationRepository.isRegistrationCached(engineId)) {
+            oauth2AuthorizedClientService.removeAuthorizedClient(engineId.toString(), CONTROL_SYSTEM_USER);
+        }
         engineClientRegistrationRepository.removeRegistration(engineId);
     }
 

@@ -111,7 +111,7 @@ public class Camunda7DashboardServiceImpl implements DashboardService {
             if (isConnectionError(rootCause)) {
                 log.error("Unable to load user tasks count because of connection error: {} ", e.getMessage());
             } else {
-                log.error("Error while user task count loading ", e);
+                log.error("Error while user task count loading: {}", e.getMessage());
             }
             return 0;
         }

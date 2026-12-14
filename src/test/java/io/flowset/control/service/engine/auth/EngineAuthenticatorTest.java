@@ -20,6 +20,8 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.core.OAuth2AuthorizationException;
@@ -231,6 +233,21 @@ public class EngineAuthenticatorTest extends AbstractIntegrationTest {
 
         //then
         assertThat(template.headers()).doesNotContainKey("Authorization");
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    @DisplayName("Updating an engine without a cached client registration raises no error after commit")
+    void givenEngineWithoutCachedRegistration_whenEngineUpdated_thenNoErrorAfterCommit(CapturedOutput output) {
+        //given
+        BpmEngine engine = createBasicAuthEngine("john", "secret");
+
+        //when
+        engine.setBasicAuthPassword("updated-secret");
+        dataManager.save(engine);
+
+        //then
+        assertThat(output.getAll()).doesNotContain("TransactionSynchronization.afterCompletion threw exception");
     }
 
     BpmEngine createOAuth2Engine(String clientSecret) {

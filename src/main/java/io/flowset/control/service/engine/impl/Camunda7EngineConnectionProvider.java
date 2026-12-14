@@ -95,7 +95,7 @@ public class Camunda7EngineConnectionProvider implements EngineConnectionProvide
 
             throw new EngineConnectionFailedException(response.getStatusCode().value(), "Unable to get an engine version");
         } catch (FeignException e) {
-            log.error("Error on loading the version from engine  '{}'", engine.getBaseUrl(), e);
+            log.error("Error on loading the version from engine '{}': {}", engine.getBaseUrl(), e.getMessage());
             throw new EngineConnectionFailedException(e.status(), e.getMessage());
         }
     }
