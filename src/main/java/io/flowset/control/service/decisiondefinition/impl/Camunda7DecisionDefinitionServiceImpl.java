@@ -108,7 +108,7 @@ public class Camunda7DecisionDefinitionServiceImpl implements DecisionDefinition
                 return List.of();
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load decision definitions because of connection error: ", e);
+                log.error("Unable to load decision definitions because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -136,8 +136,8 @@ public class Camunda7DecisionDefinitionServiceImpl implements DecisionDefinition
                 return null;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable load decision definition by id '{}' because of connection error: ",
-                        decisionDefinitionId, e);
+                log.error("Unable load decision definition by id '{}' because of connection error: {}",
+                        decisionDefinitionId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -162,8 +162,8 @@ public class Camunda7DecisionDefinitionServiceImpl implements DecisionDefinition
                 return null;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable load decision definition XML by id '{}' because of connection error: ",
-                        decisionDefinitionId, e);
+                log.error("Unable load decision definition XML by id '{}' because of connection error: {}",
+                        decisionDefinitionId, e.getMessage());
                 return null;
             }
             if (rootCause instanceof FeignException feignException && feignException.status() == 404) {
@@ -193,7 +193,7 @@ public class Camunda7DecisionDefinitionServiceImpl implements DecisionDefinition
                 return Collections.emptyList();
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable load decision definition by ids because of connection error: ", e);
+                log.error("Unable load decision definition by ids because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
 

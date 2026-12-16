@@ -89,7 +89,7 @@ public class Camunda7JobServiceImpl implements JobService {
                 return List.of();
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load runtime jobs because of connection error: ", e);
+                log.error("Unable to load runtime jobs because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -110,7 +110,7 @@ public class Camunda7JobServiceImpl implements JobService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable get job count because of connection error: ", e);
+                log.error("Unable get job count because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
 
@@ -134,7 +134,7 @@ public class Camunda7JobServiceImpl implements JobService {
                 return null;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load runtime job by id {} because of connection error: ", jobId, e);
+                log.error("Unable to load runtime job by id {} because of connection error: {}", jobId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -166,7 +166,7 @@ public class Camunda7JobServiceImpl implements JobService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable update retries for job '{}' because of connection error: ",  jobId, e);
+                log.error("Unable update retries for job '{}' because of connection error: {}",  jobId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -193,7 +193,7 @@ public class Camunda7JobServiceImpl implements JobService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable update job retries because of connection error: ", e);
+                log.error("Unable update job retries because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -211,7 +211,7 @@ public class Camunda7JobServiceImpl implements JobService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable update get job retries details of connection error: ", e);
+                log.error("Unable update get job retries details of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -227,7 +227,7 @@ public class Camunda7JobServiceImpl implements JobService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable activate job by id {} because of connection error: ", jobId, e);
+                log.error("Unable activate job by id {} because of connection error: {}", jobId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -243,7 +243,7 @@ public class Camunda7JobServiceImpl implements JobService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable suspend job by id {} because of connection error: ", jobId, e);
+                log.error("Unable suspend job by id {} because of connection error: {}", jobId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;

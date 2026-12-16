@@ -87,7 +87,7 @@ public class Camunda7ExternalTaskServiceImpl implements ExternalTaskService {
                 return List.of();
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load external tasks because of connection error: ", e);
+                log.error("Unable to load external tasks because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -111,7 +111,7 @@ public class Camunda7ExternalTaskServiceImpl implements ExternalTaskService {
                 return null;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load external task by id '{}' because of connection error: ", externalTaskId, e);
+                log.error("Unable to load external task by id '{}' because of connection error: {}", externalTaskId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -127,7 +127,7 @@ public class Camunda7ExternalTaskServiceImpl implements ExternalTaskService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable to get running external tasks count because of connection error: ", e);
+                log.error("Unable to get running external tasks count because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -142,7 +142,7 @@ public class Camunda7ExternalTaskServiceImpl implements ExternalTaskService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable to update retries for external task by id '{}' because of connection error: ", externalTaskId, e);
+                log.error("Unable to update retries for external task by id '{}' because of connection error: {}", externalTaskId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -169,7 +169,7 @@ public class Camunda7ExternalTaskServiceImpl implements ExternalTaskService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable to update retries for external tasks because of connection error: ", e);
+                log.error("Unable to update retries for external tasks because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -187,7 +187,7 @@ public class Camunda7ExternalTaskServiceImpl implements ExternalTaskService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable to get error details for task '{}' because of connection error: ", externalTaskId, e);
+                log.error("Unable to get error details for task '{}' because of connection error: {}", externalTaskId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;

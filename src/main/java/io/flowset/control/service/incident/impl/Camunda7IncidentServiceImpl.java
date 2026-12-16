@@ -118,7 +118,7 @@ public class Camunda7IncidentServiceImpl implements IncidentService {
                 return List.of();
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load runtime incidents because of connection error: ", e);
+                log.error("Unable to load runtime incidents because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -143,7 +143,7 @@ public class Camunda7IncidentServiceImpl implements IncidentService {
                 return null;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load runtime incident by id '{}' because of connection error: ", incidentId, e);
+                log.error("Unable to load runtime incident by id '{}' because of connection error: {}", incidentId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -172,7 +172,7 @@ public class Camunda7IncidentServiceImpl implements IncidentService {
                 return 0;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load runtime incident count because of connection error: ", e);
+                log.error("Unable to load runtime incident count because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -232,7 +232,7 @@ public class Camunda7IncidentServiceImpl implements IncidentService {
                 return 0;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load historic incident count because of connection error: ", e);
+                log.error("Unable to load historic incident count because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -270,7 +270,7 @@ public class Camunda7IncidentServiceImpl implements IncidentService {
                 return null;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load historic incident  by id '{}' because of connection error: ", id, e);
+                log.error("Unable to load historic incident  by id '{}' because of connection error: {}", id, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;

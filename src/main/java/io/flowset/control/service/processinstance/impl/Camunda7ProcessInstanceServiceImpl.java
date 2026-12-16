@@ -106,7 +106,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
                 return List.of();
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load historic process instances because of connection error: ", e);
+                log.error("Unable to load historic process instances because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -147,7 +147,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
                 return List.of();
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load runtime process instances because of connection error: ", e);
+                log.error("Unable to load runtime process instances because of connection error: {}", e.getMessage());
                 return List.of();
             }
             throw e;
@@ -173,7 +173,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
                 return 0;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load historic process instances count because of connection error: ", e);
+                log.error("Unable to load historic process instances count because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -195,7 +195,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
                 return 0;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load runtime process instances count because of connection error: ", e);
+                log.error("Unable to load runtime process instances count because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -221,11 +221,11 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
                 return null;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load process instance by id '{}' because of connection error: ", processInstanceId, e);
+                log.error("Unable to load process instance by id '{}' because of connection error: {}", processInstanceId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             if (rootCause instanceof FeignException feignException && feignException.status() == 404) {
-                log.warn("Process instance by id '{}' not found: ", processInstanceId, e);
+                log.warn("Process instance by id '{}' not found: {}", processInstanceId, e.getMessage());
                 return null;
             }
             throw e;
@@ -252,7 +252,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
                 return null;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to start process by definitionId by id '{}' because of connection error: ", processDefinitionId, e);
+                log.error("Unable to start process by definitionId by id '{}' because of connection error: {}", processDefinitionId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -269,7 +269,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
                 log.warn("Unable to load suspend instance by id '{}' because BPM engine not selected", processInstanceId);
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to suspend process instance by id '{}' because of connection error: ", processInstanceId, e);
+                log.error("Unable to suspend process instance by id '{}' because of connection error: {}", processInstanceId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -286,7 +286,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
                 log.warn("Unable to load activate instance by id '{}' because BPM engine not selected", processInstanceId);
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to activate process instance by id '{}' because of connection error: ", processInstanceId, e);
+                log.error("Unable to activate process instance by id '{}' because of connection error: {}", processInstanceId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -303,7 +303,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
                 log.warn("Unable to load terminate instance by id '{}' because BPM engine not selected", processInstanceId);
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to terminate process instance by id '{}' because of connection error: ", processInstanceId, e);
+                log.error("Unable to terminate process instance by id '{}' because of connection error: {}", processInstanceId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -336,7 +336,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
                 return null;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to terminate process instances because of connection error: ", e);
+                log.error("Unable to terminate process instances because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -364,7 +364,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
                 return null;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to terminate process instances because of connection error: ", e);
+                log.error("Unable to terminate process instances because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -393,7 +393,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
                 return null;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to suspend process instances because of connection error: ", e);
+                log.error("Unable to suspend process instances because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -427,7 +427,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
                 return -1;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to get process instance count by process definition id '{}' because of connection error: ", processDefinitionId, e);
+                log.error("Unable to get process instance count by process definition id '{}' because of connection error: {}", processDefinitionId, e.getMessage());
                 return -1;
             }
             throw e;
@@ -462,7 +462,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
                 return -1;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to get process instance count by deployment id '{}' because of connection error: ", deploymentId, e);
+                log.error("Unable to get process instance count by deployment id '{}' because of connection error: {}", deploymentId, e.getMessage());
                 return -1;
             }
             throw e;

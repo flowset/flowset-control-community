@@ -193,7 +193,7 @@ public class Camunda7ActivityServiceImpl implements ActivityService {
             }
 
             if (isConnectionError(rootCause)) {
-                log.error("Unable load process definition activity statistics by id '{}' because of connection error: ", processDefinitionId, e);
+                log.error("Unable load process definition activity statistics by id '{}' because of connection error: {}", processDefinitionId, e.getMessage());
                 return null;
             }
 

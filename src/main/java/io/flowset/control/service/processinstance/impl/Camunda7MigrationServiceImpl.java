@@ -49,7 +49,7 @@ public class Camunda7MigrationServiceImpl implements MigrationService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable create process instance migration plan because of connection error: ", e);
+                log.error("Unable create process instance migration plan because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -89,7 +89,7 @@ public class Camunda7MigrationServiceImpl implements MigrationService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable create process definition migration plan because of connection error: ", e);
+                log.error("Unable create process definition migration plan because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;

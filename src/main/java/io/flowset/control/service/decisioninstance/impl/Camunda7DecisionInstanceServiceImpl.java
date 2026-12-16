@@ -62,7 +62,7 @@ public class Camunda7DecisionInstanceServiceImpl implements DecisionInstanceServ
                 return List.of();
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load  historic DMN instances because of connection error: ", e);
+                log.error("Unable to load  historic DMN instances because of connection error: {}", e.getMessage());
                 return List.of();
             }
             throw e;
@@ -93,7 +93,7 @@ public class Camunda7DecisionInstanceServiceImpl implements DecisionInstanceServ
                 return null;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load deployments because of connection error: ", e);
+                log.error("Unable to load deployments because of connection error: {}", e.getMessage());
                 return null;
             }
             throw e;

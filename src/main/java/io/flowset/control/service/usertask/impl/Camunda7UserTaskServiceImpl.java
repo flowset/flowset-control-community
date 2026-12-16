@@ -81,7 +81,7 @@ public class Camunda7UserTaskServiceImpl implements UserTaskService {
                 return List.of();
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load user tasks because of connection error: ", e);
+                log.error("Unable to load user tasks because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -101,7 +101,7 @@ public class Camunda7UserTaskServiceImpl implements UserTaskService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load runtime user tasks count because of connection error: ", e);
+                log.error("Unable to load runtime user tasks count because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -116,7 +116,7 @@ public class Camunda7UserTaskServiceImpl implements UserTaskService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable complete user task by id '{}' because of connection error: ", taskId, e);
+                log.error("Unable complete user task by id '{}' because of connection error: {}", taskId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -144,7 +144,7 @@ public class Camunda7UserTaskServiceImpl implements UserTaskService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load historic user task by id '{}' because of connection error: ", taskId, e);
+                log.error("Unable to load historic user task by id '{}' because of connection error: {}", taskId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -185,7 +185,7 @@ public class Camunda7UserTaskServiceImpl implements UserTaskService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load historic user tasks count because of connection error: ", e);
+                log.error("Unable to load historic user tasks count because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -199,7 +199,7 @@ public class Camunda7UserTaskServiceImpl implements UserTaskService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable reassign user task by id '{}' because of connection error: ", taskId, e);
+                log.error("Unable reassign user task by id '{}' because of connection error: {}", taskId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;

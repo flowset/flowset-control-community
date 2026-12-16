@@ -87,7 +87,7 @@ public class Camunda7DeploymentServiceImpl implements DeploymentService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable to deployment '{}' because of connection error: ", getDeploymentLogName(context), e);
+                log.error("Unable to deployment '{}' because of connection error: {}", getDeploymentLogName(context), e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), 1, e.getMessage());
             }
             throw e;
@@ -111,7 +111,7 @@ public class Camunda7DeploymentServiceImpl implements DeploymentService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load deployment by id '{}' because of connection error: ", deploymentId, e);
+                log.error("Unable to load deployment by id '{}' because of connection error: {}", deploymentId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), 1, e.getMessage());
             }
             if (e instanceof FeignException feignException && feignException.status() == 404) {
@@ -147,7 +147,7 @@ public class Camunda7DeploymentServiceImpl implements DeploymentService {
                 return List.of();
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load deployments because of connection error: ", e);
+                log.error("Unable to load deployments because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), 1, e.getMessage());
             }
             throw e;
@@ -167,7 +167,7 @@ public class Camunda7DeploymentServiceImpl implements DeploymentService {
                 return 0L;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load count deployments because of connection error: ", e);
+                log.error("Unable to load count deployments because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), 1, e.getMessage());
             }
             throw e;
@@ -231,7 +231,7 @@ public class Camunda7DeploymentServiceImpl implements DeploymentService {
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable to delete deployment by id '{}' because of connection error: ", deploymentId, e);
+                log.error("Unable to delete deployment by id '{}' because of connection error: {}", deploymentId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), 1, e.getMessage());
             }
             throw e;

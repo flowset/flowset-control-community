@@ -88,7 +88,7 @@ public class Camunda7BatchServiceImpl implements BatchService {
                 return List.of();
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load batch statistics because of connection error: ", e);
+                log.error("Unable to load batch statistics because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -133,7 +133,7 @@ public class Camunda7BatchServiceImpl implements BatchService {
                 return null;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load batch statistics by id '{}' because of connection error: ", batchId, e);
+                log.error("Unable to load batch statistics by id '{}' because of connection error: {}", batchId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -156,7 +156,7 @@ public class Camunda7BatchServiceImpl implements BatchService {
                 return null;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load batch by id '{}' because of connection error: ", batchId, e);
+                log.error("Unable to load batch by id '{}' because of connection error: {}", batchId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -195,7 +195,7 @@ public class Camunda7BatchServiceImpl implements BatchService {
                 return null;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load historic batch by id '{}' because of connection error: ", batchId, e);
+                log.error("Unable to load historic batch by id '{}' because of connection error: {}", batchId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -232,7 +232,7 @@ public class Camunda7BatchServiceImpl implements BatchService {
                 return 0;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load batch statistics count because of connection error: ", e);
+                log.error("Unable to load batch statistics count because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -276,7 +276,7 @@ public class Camunda7BatchServiceImpl implements BatchService {
                 return List.of();
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load historic batches because of connection error: ", e);
+                log.error("Unable to load historic batches because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -308,7 +308,7 @@ public class Camunda7BatchServiceImpl implements BatchService {
                 return 0;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load historic batch count because of connection error: ", e);
+                log.error("Unable to load historic batch count because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;

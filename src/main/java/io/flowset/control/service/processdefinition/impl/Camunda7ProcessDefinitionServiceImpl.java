@@ -70,7 +70,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
                 return List.of();
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load latest versions of process definitions because of connection error: ", e);
+                log.error("Unable to load latest versions of process definitions because of connection error: {}", e.getMessage());
                 return List.of();
             }
             throw e;
@@ -96,7 +96,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
                 return List.of();
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load process definition versions by key because of connection error: ", e);
+                log.error("Unable to load process definition versions by key because of connection error: {}", e.getMessage());
                 return List.of();
             }
             throw e;
@@ -126,7 +126,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
                 return List.of();
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load process definitions because of connection error: ", e);
+                log.error("Unable to load process definitions because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(rootCause.getMessage(), -1, rootCause.getMessage());
             }
             throw e;
@@ -145,7 +145,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
                 return 0;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable to load get count of process definitions because of connection error: ", e);
+                log.error("Unable to load get count of process definitions because of connection error: {}", e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -166,7 +166,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
                 return null;
             }
             if (isConnectionError(rootCause)) {
-                log.error("Unable load process definition by id '{}' because of connection error: ", processDefinitionId, e);
+                log.error("Unable load process definition by id '{}' because of connection error: {}", processDefinitionId, e.getMessage());
                 throw new EngineConnectionFailedException(rootCause.getMessage(), -1, rootCause.getMessage());
             }
             throw e;
@@ -190,7 +190,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
             }
 
             if (isConnectionError(rootCause)) {
-                log.error("Unable load process definition XML by id '{}' because of connection error: ", processDefinitionId, e);
+                log.error("Unable load process definition XML by id '{}' because of connection error: {}", processDefinitionId, e.getMessage());
                 return null;
             }
 
@@ -210,7 +210,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable to activate process definition by id '{}' because of connection error: ", processDefinitionId, e);
+                log.error("Unable to activate process definition by id '{}' because of connection error: {}", processDefinitionId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -224,7 +224,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable to activate process definition by key '{}' because of connection error: ", processDefinitionKey, e);
+                log.error("Unable to activate process definition by key '{}' because of connection error: {}", processDefinitionKey, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -238,7 +238,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable to suspend process definition by id '{}' because of connection error: ", processDefinitionId, e);
+                log.error("Unable to suspend process definition by id '{}' because of connection error: {}", processDefinitionId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -252,7 +252,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable to suspend process definition by key '{}' because of connection error: ", processDefinitionKey, e);
+                log.error("Unable to suspend process definition by key '{}' because of connection error: {}", processDefinitionKey, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -271,7 +271,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable to delete process definition by key '{}' because of connection error: ", processDefinitionKey, e);
+                log.error("Unable to delete process definition by key '{}' because of connection error: {}", processDefinitionKey, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
@@ -304,7 +304,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
         } catch (Exception e) {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
-                log.error("Unable to delete process definition by id '{}' because of connection error: ", processDefinitionId, e);
+                log.error("Unable to delete process definition by id '{}' because of connection error: {}", processDefinitionId, e.getMessage());
                 throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
             }
             throw e;
