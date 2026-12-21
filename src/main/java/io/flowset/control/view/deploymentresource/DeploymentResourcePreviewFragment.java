@@ -182,7 +182,7 @@ public class DeploymentResourcePreviewFragment extends Fragment<VerticalLayout> 
         String dataUrl = "data:text/html;base64," + Base64.getEncoder().encodeToString(content);
 
         IFrame iframe = uiComponents.create(IFrame.class);
-        iframe.setSrc(dataUrl);
+        iframe.setUnsafeSrc(dataUrl);
         iframe.setWidth("100%");
         iframe.setHeight("100%");
         iframe.getStyle().set("border", "none");

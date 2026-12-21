@@ -7,7 +7,7 @@ import com.github.spotbugs.snom.Effort
 import org.springframework.boot.gradle.tasks.buildinfo.BuildInfo
 
 plugins {
-    id 'io.jmix' version '3.0.1'
+    id 'io.jmix' version '3.1.1'
     id 'java'
     id 'org.jetbrains.gradle.plugin.idea-ext' version '1.4.1'
     id 'com.github.spotbugs' version '6.5.9'
@@ -20,7 +20,7 @@ apply plugin: 'com.vaadin'
 apply plugin: 'war'
 
 jmix {
-    bomVersion = '3.0.1'
+    bomVersion = '3.1.1'
 }
 
 group = 'io.flowset'

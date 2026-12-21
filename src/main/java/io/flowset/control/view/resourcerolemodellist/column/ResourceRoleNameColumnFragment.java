@@ -16,6 +16,7 @@ import io.jmix.flowui.view.Subscribe;
 import io.jmix.flowui.view.ViewComponent;
 import io.jmix.flowui.view.navigation.UrlParamSerializer;
 import io.jmix.security.model.ResourceRoleModel;
+import io.jmix.security.role.RoleLocalizationSupport;
 import io.jmix.securityflowui.view.resourcerole.ResourceRoleModelDetailView;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.servlet.View;
@@ -31,12 +32,15 @@ public class ResourceRoleNameColumnFragment extends EntityDetailLinkFragment<Hor
     protected View view;
     @Autowired
     protected UrlParamSerializer urlParamSerializer;
+    @Autowired
+    protected RoleLocalizationSupport roleLocalizationSupport;
 
     @Override
     public void setItem(ResourceRoleModel item) {
         super.setItem(item);
 
-        nameBtn.setText(item.getName());
+        String localizedName = roleLocalizationSupport.getLocalizedName(item);
+        nameBtn.setText(localizedName);
     }
 
     @Subscribe(id = "nameBtn", subject = "clickListener")

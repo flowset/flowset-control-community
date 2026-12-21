@@ -5,6 +5,7 @@
   -->
 
 <view xmlns="http://jmix.io/schema/flowui/view"
+      xmlns:ext="http://jmix.io/schema/flowui/view-ext"
       title="msg://io.jmix.securityflowui.view.resourcerole/resourceRoleModelDetailView.title"
       messagesGroup="io.jmix.securityflowui.view.resourcerole"
       extends="io/jmix/securityflowui/view/resourcerole/resource-role-model-detail-view.xml">
@@ -17,6 +18,17 @@
     </data>
     <layout>
         <vbox id="contentBox">
+            <formLayout id="form">
+                <responsiveSteps>
+                    <responsiveStep minWidth="0" columns="1"/>
+                    <responsiveStep minWidth="30em" columns="2"/>
+                    <responsiveStep minWidth="60em" columns="4"/>
+                </responsiveSteps>
+                <textField id="nameField" colspan="2"/>
+                <checkboxGroup id="scopesField" ext:index="2"/>
+                <textField id="codeField" colspan="2"/>
+                <textArea id="descriptionField" ext:index="6" colspan="4" height="6em"/>
+            </formLayout>
             <tabSheet id="tabSheet" themeNames="bordered hide-scroll-buttons" classNames="box-border"/>
         </vbox>
         <hbox id="detailActions"
