@@ -3,16 +3,15 @@ package io.flowset.control.service.engine.impl;
 import io.jmix.core.Messages;
 import io.jmix.core.security.CurrentAuthentication;
 import io.flowset.control.security.UserTimeZoneResolver;
+import io.flowset.control.service.engine.EngineTimeResult;
 import io.flowset.control.service.engine.EngineTimeService;
 import io.flowset.control.service.engine.EngineTimeView;
-import io.flowset.control.service.engine.EngineUiService;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -28,7 +27,7 @@ public class EngineTimeServiceImpl implements EngineTimeService {
     protected static final String ENGINE_TIME_FORMAT_KEY = "engineTimeFormat";
     protected static final String DEFAULT_ENGINE_TIME_FORMAT = "dd.MM.yyyy HH:mm:ss 'UTC'xxx";
 
-    private final EngineUiService engineUiService;
+    private final EngineTimeRequestor engineTimeRequestor;
     private final EngineTimeResolver engineTimeResolver;
     private final CurrentAuthentication currentAuthentication;
     private final Messages messages;
@@ -36,27 +35,16 @@ public class EngineTimeServiceImpl implements EngineTimeService {
     private final EngineZoneOffsetResolver engineZoneOffsetResolver;
 
     @Override
-    public void actualizeAllRegistered() {
-        engineTimeResolver.actualizeAllRegistered(engineUiService::getVersion);
-    }
-
-    @Override
-    public void actualizeEngineTime(UUID engineId) {
-        engineTimeResolver.actualizeEngineTime(engineId, engineUiService::getVersion);
-    }
-
-    @Override
     public <T> ResponseEntity<T> registerEngineTime(UUID engineId, Supplier<ResponseEntity<T>> requestBody) {
         return engineTimeResolver.registerEngineTime(engineId, requestBody);
     }
 
-    @Nullable
     @Override
-    public EngineTimeView getEngineTimeView(UUID engineId) {
+    public EngineTimeResult getEngineTimeView(UUID engineId) {
         try {
             Long engineTime = getEngineTimeInMillis(engineId);
             if (engineTime == null) {
-                return null;
+                return resolveEmptyResult(engineId);
             }
 
             Instant instant = Instant.ofEpochMilli(engineTime);
@@ -65,15 +53,27 @@ public class EngineTimeServiceImpl implements EngineTimeService {
 
             String userTime = instant.atZone(userTimeZoneResolver.getTimeZone().toZoneId()).format(formatter);
 
-            Optional<ZoneOffset> serverOffset = engineZoneOffsetResolver.getZoneOffset(engineId);
-            String serverTime = serverOffset
+            String serverTime = engineZoneOffsetResolver.getZoneOffset(engineId)
                     .map(offset -> instant.atOffset(offset).format(formatter))
                     .orElse(userTime);
 
-            return new EngineTimeView(serverTime, userTime);
+            return new EngineTimeResult.Available(new EngineTimeView(serverTime, userTime));
         } catch (RuntimeException e) {
-            return null;
+            return new EngineTimeResult.Unavailable();
         }
+    }
+
+    /**
+     * Tells why there is no time of the engine, by the record registered for the engine.
+     */
+    protected EngineTimeResult resolveEmptyResult(UUID engineId) {
+        if (engineTimeResolver.isStoredUnsupported(engineId)) {
+            return new EngineTimeResult.NotSupported();
+        }
+        if (engineTimeResolver.isUnavailable(engineId)) {
+            return new EngineTimeResult.Unavailable();
+        }
+        return new EngineTimeResult.Unknown();
     }
 
     /**
@@ -93,17 +93,27 @@ public class EngineTimeServiceImpl implements EngineTimeService {
     @Nullable
     @Override
     public Long getEngineTimeInMillis(UUID engineId) {
-        if (!engineTimeResolver.isActual(engineId)) {
-            actualizeEngineTime(engineId);
-        }
+        try {
+            if (engineTimeResolver.isStoredUnsupported(engineId)) {
+                return null;
+            }
+            if (!engineTimeResolver.isActual(engineId)) {
+                actualizeEngineTime(engineId);
+            }
 
-        return engineTimeResolver.getEngineTimeInMillis(engineId);
+            return engineTimeResolver.getEngineTimeInMillis(engineId);
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     @Nullable
     @Override
     public Long getEngineOffsetInMillis(UUID engineId) {
         try {
+            if (engineTimeResolver.isStoredUnsupported(engineId)) {
+                return null;
+            }
             if (!engineTimeResolver.isActual(engineId)) {
                 actualizeEngineTime(engineId);
             }
@@ -116,7 +126,11 @@ public class EngineTimeServiceImpl implements EngineTimeService {
 
 
     @Override
-    public void unregisterEngine(UUID engineId) {
-        engineTimeResolver.unregisterEngine(engineId);
+    public void invalidate(UUID engineId) {
+        engineTimeResolver.invalidate(engineId);
+    }
+
+    protected void actualizeEngineTime(UUID engineId) {
+        engineTimeResolver.actualizeEngineTime(engineId, engineTimeRequestor::requestEngineTime);
     }
 }

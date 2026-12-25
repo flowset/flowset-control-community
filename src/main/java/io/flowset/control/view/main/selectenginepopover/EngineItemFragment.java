@@ -4,6 +4,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import io.flowset.control.entity.engine.BpmEngine;
 import io.flowset.control.property.UiProperties;
+import io.flowset.control.service.engine.EngineTimeResult;
 import io.flowset.control.service.engine.EngineTimeService;
 import io.flowset.control.view.bpmengine.EngineEnvironmentBadgeFragment;
 import io.jmix.core.Messages;
@@ -47,12 +48,16 @@ public class EngineItemFragment extends FragmentRenderer<HorizontalLayout, BpmEn
 
         uiAsyncTasks.supplierConfigurer(() -> engineTimeService.getEngineTimeView(item.getId()))
                 .withTimeout(uiProperties.getEngineTimeLoadTimeoutSec(), TimeUnit.SECONDS)
-                .withResultHandler(time -> {
-                    if (time != null) {
-                        engineTime.setVisible(true);
-                        engineTime.setText(time.serverTime());
-                    } else {
-                        engineTime.setVisible(false);
+                .withResultHandler(result -> {
+                    String text = switch (result) {
+                        case EngineTimeResult.Available available -> available.time().serverTime();
+                        case EngineTimeResult.Unavailable unavailable -> messages.getMessage("engineTime.unavailable");
+                        case EngineTimeResult.NotSupported notSupported -> messages.getMessage("engineTime.notSupported");
+                        case EngineTimeResult.Unknown unknown -> null;
+                    };
+                    engineTime.setVisible(text != null);
+                    if (text != null) {
+                        engineTime.setText(text);
                     }
                 })
                 .withExceptionHandler(throwable -> {

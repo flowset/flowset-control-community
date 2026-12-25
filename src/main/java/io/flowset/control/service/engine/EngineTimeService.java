@@ -15,18 +15,6 @@ import java.util.function.Supplier;
 public interface EngineTimeService {
 
     /**
-     * Actualize offsets for each registered engine.
-     */
-    void actualizeAllRegistered();
-
-    /**
-     * Actualize offset for engine with id.
-     *
-     * @param engineId engine id
-     */
-    void actualizeEngineTime(UUID engineId);
-
-    /**
      * Register (or update) engine offset by provided HTTP call.
      *
      * @param engineId    engine id
@@ -43,10 +31,9 @@ public interface EngineTimeService {
      * so milliseconds are not displayed.
      *
      * @param engineId engine id
-     * @return formatted engine time or null if the engine is not available
+     * @return the formatted engine time or the reason why there is no time, never {@code null}
      */
-    @Nullable
-    EngineTimeView getEngineTimeView(UUID engineId);
+    EngineTimeResult getEngineTimeView(UUID engineId);
 
     /**
      * Return engine's time if engine is registered.
@@ -72,5 +59,5 @@ public interface EngineTimeService {
      *
      * @param engineId engine id
      */
-    void unregisterEngine(UUID engineId);
+    void invalidate(UUID engineId);
 }

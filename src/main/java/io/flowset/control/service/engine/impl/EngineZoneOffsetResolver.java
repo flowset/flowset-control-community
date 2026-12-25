@@ -13,8 +13,8 @@ import io.flowset.control.service.engine.EngineOperationServiceProvider;
 import io.flowset.control.service.engine.EngineService;
 import io.flowset.control.service.engine.ZoneOffsetSource;
 import io.flowset.control.service.engine.auth.EngineAuthenticator;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -22,6 +22,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 import java.time.OffsetDateTime;
@@ -46,29 +47,35 @@ import java.util.regex.Pattern;
  * Limitations: the engine must contain at least one record the sources return; only the offset is known,
  * not the zone name; the offset is the one valid at the date of the record (daylight saving time may differ);
  * an engine of unknown type has no offset.
+ * <p>
+ * An engine whose type has no sources of the offset is cached as not supported. Such a record does not expire:
+ * the engine is neither loaded nor requested again until the record is removed by {@link #invalidate(UUID)},
+ * e.g. when the engine settings, including its type, are changed.
  */
+@Slf4j
 @Component("control_EngineZoneOffsetResolver")
 public class EngineZoneOffsetResolver {
 
-    protected static final Logger log = LoggerFactory.getLogger(EngineZoneOffsetResolver.class);
-
-    protected final ConcurrentMap<UUID, OffsetRecord> offsets = new ConcurrentHashMap<>();
+    protected final ConcurrentMap<UUID, ZoneOffsetRecord> records = new ConcurrentHashMap<>();
 
     protected final EngineService engineService;
     protected final EngineAuthenticator engineAuthenticator;
     protected final EngineProperties engineProperties;
     protected final EngineOperationServiceProvider engineOperationServiceProvider;
+    protected final EngineTimeResolver engineTimeResolver;
     protected final RestTemplate restTemplate;
 
     public EngineZoneOffsetResolver(EngineService engineService,
                                     EngineAuthenticator engineAuthenticator,
                                     EngineProperties engineProperties,
                                     EngineConnectionCheckProperties connectionCheckProperties,
-                                    EngineOperationServiceProvider engineOperationServiceProvider) {
+                                    EngineOperationServiceProvider engineOperationServiceProvider,
+                                    EngineTimeResolver engineTimeResolver) {
         this.engineService = engineService;
         this.engineAuthenticator = engineAuthenticator;
         this.engineProperties = engineProperties;
         this.engineOperationServiceProvider = engineOperationServiceProvider;
+        this.engineTimeResolver = engineTimeResolver;
 
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(connectionCheckProperties.getConnectTimeout());
@@ -77,22 +84,41 @@ public class EngineZoneOffsetResolver {
     }
 
     /**
-     * Returns the time zone offset of the engine server. The value is cached for
-     * {@link EngineProperties#getZoneOffsetLifetimeInMillis()}, an unknown offset is cached as well.
+     * Returns the time zone offset of the engine server. The offset is cached for
+     * {@link EngineProperties#getZoneOffsetLifetimeInMillis()}. An unknown offset is cached too, but only for
+     * {@link EngineProperties#getUnknownZoneOffsetLifetimeInMillis()}: the engine could be temporarily unavailable
+     * or have no data yet, so it is requested again sooner.
+     * <p>
+     * An engine marked by {@link EngineTimeResolver} as unavailable is not requested at all: the offset is empty
+     * and nothing is cached, so the offset is resolved as soon as the engine responds again.
      *
      * @param engineId engine id
      * @return offset of the engine server or empty if it cannot be determined
      */
     public Optional<ZoneOffset> getZoneOffset(UUID engineId) {
         long now = System.currentTimeMillis();
-        OffsetRecord record = offsets.get(engineId);
-        if (record != null && record.isActualAt(now)) {
-            return Optional.ofNullable(record.offset());
+        ZoneOffsetRecord record = records.get(engineId);
+        if (record == null || !record.isActualAt(now)) {
+            record = resolveRecord(engineId, now);
+            if (record == null) {
+                return Optional.empty();
+            }
+            records.put(engineId, record);
         }
 
-        ZoneOffset offset = resolveZoneOffset(engineId);
-        offsets.put(engineId, new OffsetRecord(offset, now, engineProperties.getZoneOffsetLifetimeInMillis()));
-        return Optional.ofNullable(offset);
+        return record instanceof OffsetRecord offsetRecord ? Optional.of(offsetRecord.offset()) : Optional.empty();
+    }
+
+    /**
+     * Checks if the engine is stored as the one whose offset cannot be obtained at all: the type of the engine has
+     * no sources of the offset. Only the cached record is read.
+     *
+     * @param engineId engine id
+     * @return true if the engine is cached as not supported; false otherwise, including the engine that is not
+     * requested yet
+     */
+    public boolean isStoredUnsupported(UUID engineId) {
+        return records.get(engineId) instanceof UnsupportedRecord;
     }
 
     /**
@@ -101,23 +127,54 @@ public class EngineZoneOffsetResolver {
      * @param engineId engine id
      */
     public void invalidate(UUID engineId) {
-        offsets.remove(engineId);
+        records.remove(engineId);
     }
 
-    protected ZoneOffset resolveZoneOffset(UUID engineId) {
+    protected ZoneOffsetRecord createRecord(@Nullable ZoneOffset offset, long recordedTime) {
+        if (offset == null) {
+            return new UnknownOffsetRecord(recordedTime, engineProperties.getUnknownZoneOffsetLifetimeInMillis());
+        }
+        return new OffsetRecord(offset, recordedTime, engineProperties.getZoneOffsetLifetimeInMillis());
+    }
+
+    /**
+     * Resolves the record to cache for the engine.
+     *
+     * @return the record or {@code null} if nothing should be cached: the engine is marked as unavailable, so it is
+     * not requested now
+     */
+    @Nullable
+    protected ZoneOffsetRecord resolveRecord(UUID engineId, long now) {
         BpmEngine engine = engineService.findEngineByUuid(engineId);
         if (engine == null) {
-            return null;
+            return createRecord(null, now);
         }
 
         EngineConnectionProvider connectionProvider = engineOperationServiceProvider.getConnectionProvider(engine.getType());
-        for (ZoneOffsetSource source : connectionProvider.getZoneOffsetSources(engine)) {
+        List<ZoneOffsetSource> sources = connectionProvider.getZoneOffsetSources(engine);
+        if (sources.isEmpty()) {
+            return new UnsupportedRecord();
+        }
+        if (engineTimeResolver.isUnavailable(engineId)) {
+            return null;
+        }
+        return createRecord(resolveZoneOffset(engine, sources), now);
+    }
+
+    @Nullable
+    protected ZoneOffset resolveZoneOffset(BpmEngine engine, List<ZoneOffsetSource> sources) {
+        for (ZoneOffsetSource source : sources) {
             try {
                 String body = requestEngine(engine, source.getPath());
                 ZoneOffset offset = extractOffset(body, source);
                 if (offset != null) {
                     return offset;
                 }
+            } catch (ResourceAccessException e) {
+                // The engine does not respond, so the other sources would only wait for the timeout again.
+                log.debug("Unable to get zone offset of engine '{}', the engine is not available: {}",
+                        engine.getBaseUrl(), e.getMessage());
+                return null;
             } catch (Exception e) {
                 log.debug("Unable to get zone offset of engine '{}' from '{}': {}", engine.getBaseUrl(), source.getPath(),
                         e.getMessage());
@@ -156,9 +213,51 @@ public class EngineZoneOffsetResolver {
         return OffsetDateTime.parse(matcher.group(1), source.getDateFormatter()).getOffset();
     }
 
-    protected record OffsetRecord(ZoneOffset offset, long recordedTime, long lifetimeInMillis) {
-        boolean isActualAt(long timeInMillis) {
-            return timeInMillis - recordedTime < lifetimeInMillis;
+    /**
+     * The cached result of resolving the offset of an engine.
+     */
+    protected sealed interface ZoneOffsetRecord permits OffsetRecord, UnknownOffsetRecord, UnsupportedRecord {
+
+        long recordedTime();
+
+        long lifetimeInMillis();
+
+        default boolean isActualAt(long timeInMillis) {
+            return timeInMillis - recordedTime() < lifetimeInMillis();
+        }
+    }
+
+    /**
+     * The offset of the engine server is known.
+     */
+    protected record OffsetRecord(ZoneOffset offset, long recordedTime,
+                                  long lifetimeInMillis) implements ZoneOffsetRecord {
+    }
+
+    /**
+     * The offset cannot be determined now: the engine is not available or has no data to take the offset from.
+     */
+    protected record UnknownOffsetRecord(long recordedTime, long lifetimeInMillis) implements ZoneOffsetRecord {
+    }
+
+    /**
+     * The type of the engine has no sources of the offset. The record never expires.
+     */
+    protected record UnsupportedRecord() implements ZoneOffsetRecord {
+
+        @Override
+        public long recordedTime() {
+            return 0;
+        }
+
+        @Override
+        public long lifetimeInMillis() {
+            return Long.MAX_VALUE;
+        }
+
+        @Override
+        public boolean isActualAt(long timeInMillis) {
+            return true;
         }
     }
 }

@@ -13,6 +13,7 @@ import io.flowset.control.property.EngineConnectionCheckProperties;
 import io.flowset.control.restsupport.FeignClientCreationContext;
 import io.flowset.control.restsupport.FeignClientProvider;
 import io.flowset.control.service.engine.EngineConnectionProvider;
+import io.flowset.control.service.engine.EngineTimeSource;
 import io.flowset.control.service.engine.ZoneOffsetSource;
 import io.flowset.control.service.engine.auth.EngineAuthenticator;
 import io.jmix.core.Id;
@@ -33,6 +34,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component("control_Camunda7EngineConnectionProvider")
 @Slf4j
 public class Camunda7EngineConnectionProvider implements EngineConnectionProvider {
+
+    protected static final String VERSION_PATH = "/version";
 
     protected static final DateTimeFormatter DATE_TIME_FORMATTER =
             DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
@@ -98,6 +101,12 @@ public class Camunda7EngineConnectionProvider implements EngineConnectionProvide
             log.error("Error on loading the version from engine '{}': {}", engine.getBaseUrl(), e.getMessage());
             throw new EngineConnectionFailedException(e.status(), e.getMessage());
         }
+    }
+
+    @Override
+    public EngineTimeSource getTimeSource(BpmEngine engine) {
+        return new EngineTimeSource()
+                .setPath(VERSION_PATH);
     }
 
     @Override

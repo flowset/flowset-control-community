@@ -8,7 +8,6 @@ package io.flowset.control.service.engine.impl;
 import io.jmix.core.*;
 import io.jmix.core.event.EntityChangedEvent;
 import io.jmix.core.security.CurrentAuthentication;
-import io.jmix.core.session.SessionData;
 import io.jmix.flowui.UiEventPublisher;
 import io.flowset.control.entity.EngineConnectionCheckResult;
 import io.flowset.control.entity.engine.BpmEngine;
@@ -16,8 +15,8 @@ import io.flowset.control.event.UserEngineSelectEvent;
 import io.flowset.control.service.engine.EngineOperationServiceProvider;
 import io.flowset.control.service.engine.EngineService;
 import io.flowset.control.service.engine.EngineUiService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.event.TransactionalEventListener;
 
@@ -25,9 +24,9 @@ import java.util.*;
 
 @Service("control_EngineUiService")
 @Slf4j
+@RequiredArgsConstructor
 public class EngineUiServiceImpl implements EngineUiService {
     protected final Metadata metadata;
-    protected final ObjectProvider<SessionData> sessionDataProvider;
     protected final DataManager dataManager;
     protected final UiEventPublisher uiEventPublisher;
     protected final CurrentAuthentication currentAuthentication;
@@ -35,26 +34,6 @@ public class EngineUiServiceImpl implements EngineUiService {
     protected final EngineTimeResolver engineTimeResolver;
     protected final EngineZoneOffsetResolver engineZoneOffsetResolver;
     protected final EngineOperationServiceProvider engineOperationServiceProvider;
-
-    public EngineUiServiceImpl(Metadata metadata,
-                               ObjectProvider<SessionData> sessionDataProvider,
-                               UiEventPublisher uiEventPublisher,
-                               CurrentAuthentication currentAuthentication, DataManager dataManager,
-                               EngineService engineService,
-                               EngineTimeResolver engineTimeResolver,
-                               EngineZoneOffsetResolver engineZoneOffsetResolver,
-                               EngineOperationServiceProvider engineOperationServiceProvider) {
-        this.metadata = metadata;
-        this.sessionDataProvider = sessionDataProvider;
-        this.uiEventPublisher = uiEventPublisher;
-        this.currentAuthentication = currentAuthentication;
-        this.dataManager = dataManager;
-        this.engineService = engineService;
-        this.engineTimeResolver = engineTimeResolver;
-        this.engineZoneOffsetResolver = engineZoneOffsetResolver;
-        this.engineOperationServiceProvider = engineOperationServiceProvider;
-    }
-
 
     @Override
     public EngineConnectionCheckResult checkConnection(BpmEngine bpmEngine) {
@@ -91,7 +70,7 @@ public class EngineUiServiceImpl implements EngineUiService {
                 || event.getType() == EntityChangedEvent.Type.UPDATED) {
             UUID engineId = (UUID) entityId.getValue();
 
-            engineTimeResolver.unregisterEngine(engineId);
+            engineTimeResolver.invalidate(engineId);
             engineZoneOffsetResolver.invalidate(engineId);
         }
     }
