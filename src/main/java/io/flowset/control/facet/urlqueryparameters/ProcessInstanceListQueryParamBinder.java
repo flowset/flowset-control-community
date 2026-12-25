@@ -156,7 +156,10 @@ public class ProcessInstanceListQueryParamBinder extends GridCustomHeaderFilterU
         }
 
         switch (mode) {
-            case ALL -> filter.setUnfinished(null);
+            case ALL -> {
+                filter.setState(null);
+                filter.setUnfinished(null);
+            }
             case COMPLETED -> {
                 filter.setState(ProcessInstanceState.COMPLETED);
                 filter.setUnfinished(null);
