@@ -19,6 +19,7 @@ import io.flowset.control.entity.engine.EngineType;
 import io.flowset.control.property.UiProperties;
 import io.flowset.control.service.dashboard.DashboardService;
 import io.flowset.control.service.engine.EngineService;
+import io.flowset.control.service.engine.EngineTimeResult;
 import io.flowset.control.service.engine.EngineTimeService;
 import io.flowset.control.service.engine.EngineTimeView;
 import io.flowset.control.service.engine.EngineUiService;
@@ -183,11 +184,14 @@ public class DashboardFragment extends Fragment<VerticalLayout> {
 
             uiAsyncTasks.supplierConfigurer(() -> engineTimeService.getEngineTimeView(selectedEngine.getId()))
                     .withTimeout(uiProperties.getEngineTimeLoadTimeoutSec(), TimeUnit.SECONDS)
-                    .withResultHandler(engineTime -> {
-                        if (engineTime != null) {
-                            showEngineTime(engineTime);
-                        } else {
-                            showEngineTimeUnavailable();
+                    .withResultHandler(result -> {
+                        switch (result) {
+                            case EngineTimeResult.Available available -> showEngineTime(available.time());
+                            case EngineTimeResult.Unavailable unavailable ->
+                                    setEngineTimeText(messages.getMessage("engineTime.unavailable"), null);
+                            case EngineTimeResult.NotSupported notSupported ->
+                                    setEngineTimeText(messages.getMessage("engineTime.notSupported"), null);
+                            case EngineTimeResult.Unknown unknown -> showEngineTimeUnavailable();
                         }
                     })
                     .withExceptionHandler(throwable -> {

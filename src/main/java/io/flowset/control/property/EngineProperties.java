@@ -39,16 +39,25 @@ public class EngineProperties {
      */
     private Long zoneOffsetLifetimeInMillis;
 
+    /**
+     * Lifetime of the cached unknown engine server time zone offset in millis, i.e. how soon the engine is
+     * requested for the offset again when it could not be determined: the engine was not available or had neither
+     * deployments nor history yet.
+     */
+    private Long unknownZoneOffsetLifetimeInMillis;
+
     public EngineProperties(String baseUrl,
                             @DefaultValue("Camunda") String name,
                             AuthProperties auth,
-                            @DefaultValue("10000") Long offsetLifetimeInMillis,
-                            @DefaultValue("3600000") Long zoneOffsetLifetimeInMillis) {
+                            @DefaultValue("60000") Long offsetLifetimeInMillis,
+                            @DefaultValue("3600000") Long zoneOffsetLifetimeInMillis,
+                            @DefaultValue("60000") Long unknownZoneOffsetLifetimeInMillis) {
         this.baseUrl = baseUrl;
         this.name = name;
         this.auth = auth;
         this.offsetLifetimeInMillis = offsetLifetimeInMillis;
         this.zoneOffsetLifetimeInMillis = zoneOffsetLifetimeInMillis;
+        this.unknownZoneOffsetLifetimeInMillis = unknownZoneOffsetLifetimeInMillis;
     }
 
     @Getter

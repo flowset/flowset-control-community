@@ -8,10 +8,11 @@ package io.flowset.control.view.bpmengine;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.data.renderer.Renderer;
+import com.vaadin.flow.theme.lumo.LumoUtility;
 import com.vaadin.flow.router.Route;
 import io.flowset.control.entity.engine.BpmEngine;
 import io.flowset.control.service.engine.EngineTimeService;
-import io.flowset.control.service.engine.EngineTimeView;
+import io.flowset.control.service.engine.EngineTimeResult;
 import io.jmix.core.Messages;
 import io.jmix.flowui.Fragments;
 import io.jmix.flowui.UiComponents;
@@ -59,9 +60,18 @@ public class BpmEngineListView extends StandardListView<BpmEngine> {
     protected Renderer<BpmEngine> bpmEnginesDataGridEngineTimeRenderer() {
         return new ComponentRenderer<>(bpmEngine -> {
             Span span = uiComponents.create(Span.class);
-            EngineTimeView engineTime = engineTimeService.getEngineTimeView(bpmEngine.getId());
-            if (engineTime != null) {
-                span.setText(engineTime.serverTime());
+            switch (engineTimeService.getEngineTimeView(bpmEngine.getId())) {
+                case EngineTimeResult.Available available -> span.setText(available.time().serverTime());
+                case EngineTimeResult.Unavailable unavailable -> {
+                    span.setText(messages.getMessage("engineTime.unavailable"));
+                    span.addClassNames(LumoUtility.TextColor.SECONDARY);
+                }
+                case EngineTimeResult.NotSupported notSupported -> {
+                    span.setText(messages.getMessage("engineTime.notSupported"));
+                    span.addClassNames(LumoUtility.TextColor.SECONDARY);
+                }
+                case EngineTimeResult.Unknown unknown -> {
+                }
             }
             return span;
         });

@@ -18,15 +18,23 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import org.springframework.web.client.ResourceAccessException;
+
+import java.io.IOException;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class EngineZoneOffsetResolverTest {
@@ -36,9 +44,11 @@ class EngineZoneOffsetResolverTest {
 
     private final UUID engineId = UUID.randomUUID();
     private final Map<String, String> responses = new HashMap<>();
+    private final Set<String> failingPaths = new HashSet<>();
     private final AtomicInteger requestCount = new AtomicInteger();
 
     private EngineService engineService;
+    private EngineTimeResolver engineTimeResolver;
     private TestEngineZoneOffsetResolver resolver;
 
     @BeforeEach
@@ -50,7 +60,7 @@ class EngineZoneOffsetResolverTest {
         engineService = mock(EngineService.class);
         when(engineService.findEngineByUuid(engineId)).thenReturn(engine);
 
-        EngineProperties engineProperties = new EngineProperties(null, "Camunda", null, 10_000L, 3_600_000L);
+        EngineProperties engineProperties = new EngineProperties(null, "Camunda", null, 10_000L, 3_600_000L, 300_000L);
         EngineConnectionCheckProperties checkProperties = new EngineConnectionCheckProperties(30, 1000, 1000, 1, 100);
 
         EngineOperationServiceProvider engineOperationServiceProvider = mock(EngineOperationServiceProvider.class);
@@ -60,8 +70,10 @@ class EngineZoneOffsetResolverTest {
         when(engineOperationServiceProvider.getConnectionProvider(null))
                 .thenReturn(new NoopEngineConnectionProvider());
 
+        engineTimeResolver = mock(EngineTimeResolver.class);
+
         resolver = new TestEngineZoneOffsetResolver(engineService, mock(EngineAuthenticator.class),
-                engineProperties, checkProperties, engineOperationServiceProvider);
+                engineProperties, checkProperties, engineOperationServiceProvider, engineTimeResolver);
     }
 
     @Test
@@ -85,6 +97,97 @@ class EngineZoneOffsetResolverTest {
         responses.put(HISTORY_PATH, "[]");
 
         assertThat(resolver.getZoneOffset(engineId)).isEmpty();
+    }
+
+    @Test
+    void givenExpiredOffset_whenGetZoneOffset_thenOffsetResolvedAgain() {
+        responses.put(DEPLOYMENTS_PATH, "[{\"deploymentTime\":\"2026-10-06T16:40:13.533+0400\"}]");
+        resolver.records.put(engineId, new EngineZoneOffsetResolver.OffsetRecord(ZoneOffset.ofHours(3), 0L, 1L));
+
+        assertThat(resolver.getZoneOffset(engineId)).contains(ZoneOffset.ofHours(4));
+        assertThat(requestCount.get()).isEqualTo(1);
+    }
+
+    @Test
+    void givenUnknownOffset_whenGetZoneOffsetAgain_thenEngineNotRequestedWhileUnknownOffsetIsActual() {
+        responses.put(DEPLOYMENTS_PATH, "[]");
+        responses.put(HISTORY_PATH, "[]");
+        resolver.getZoneOffset(engineId);
+
+        responses.put(DEPLOYMENTS_PATH, "[{\"deploymentTime\":\"2026-10-06T16:40:13.533+0400\"}]");
+
+        assertThat(resolver.getZoneOffset(engineId)).isEmpty();
+        assertThat(requestCount.get()).isEqualTo(2);
+    }
+
+    @Test
+    void givenUnknownOffset_whenGetZoneOffset_thenCachedForLifetimeOfUnknownZoneOffset() {
+        responses.put(DEPLOYMENTS_PATH, "[]");
+        responses.put(HISTORY_PATH, "[]");
+
+        resolver.getZoneOffset(engineId);
+
+        assertThat(resolver.records.get(engineId))
+                .isInstanceOf(EngineZoneOffsetResolver.UnknownOffsetRecord.class)
+                .extracting(EngineZoneOffsetResolver.ZoneOffsetRecord::lifetimeInMillis)
+                .isEqualTo(300_000L);
+    }
+
+    @Test
+    void givenExpiredUnknownOffset_whenGetZoneOffset_thenOffsetResolvedAndCachedForLifetimeOfZoneOffset() {
+        responses.put(DEPLOYMENTS_PATH, "[{\"deploymentTime\":\"2026-10-06T16:40:13.533+0400\"}]");
+        resolver.records.put(engineId, new EngineZoneOffsetResolver.UnknownOffsetRecord(0L, 1L));
+
+        assertThat(resolver.getZoneOffset(engineId)).contains(ZoneOffset.ofHours(4));
+        assertThat(resolver.records.get(engineId).lifetimeInMillis()).isEqualTo(3_600_000L);
+    }
+
+    @Test
+    @DisplayName("Other sources are not requested when the engine does not respond")
+    void givenEngineNotResponding_whenGetZoneOffset_thenOtherSourcesNotRequested() {
+        //given
+        failingPaths.add(DEPLOYMENTS_PATH);
+        responses.put(HISTORY_PATH, "[{\"startTime\":\"2026-10-06T16:40:13.533+1000\"}]");
+
+        //when
+        Optional<ZoneOffset> offset = resolver.getZoneOffset(engineId);
+
+        //then
+        assertThat(offset).isEmpty();
+        assertThat(requestCount.get()).isEqualTo(1);
+        assertThat(resolver.records.get(engineId)).isInstanceOf(EngineZoneOffsetResolver.UnknownOffsetRecord.class);
+    }
+
+    @Test
+    @DisplayName("Engine with unavailable time is not requested and nothing is cached")
+    void givenEngineWithUnavailableTime_whenGetZoneOffset_thenEngineNotRequested() {
+        //given
+        responses.put(DEPLOYMENTS_PATH, "[{\"deploymentTime\":\"2026-10-06T16:40:13.533+0400\"}]");
+        when(engineTimeResolver.isUnavailable(engineId)).thenReturn(true);
+
+        //when
+        Optional<ZoneOffset> offset = resolver.getZoneOffset(engineId);
+
+        //then
+        assertThat(offset).isEmpty();
+        assertThat(requestCount.get()).isZero();
+        assertThat(resolver.records).doesNotContainKey(engineId);
+    }
+
+    @Test
+    @DisplayName("Actual cached offset is returned even if the engine time is unavailable")
+    void givenCachedOffsetAndEngineWithUnavailableTime_whenGetZoneOffset_thenCachedOffsetReturned() {
+        //given
+        responses.put(DEPLOYMENTS_PATH, "[{\"deploymentTime\":\"2026-10-06T16:40:13.533+0400\"}]");
+        resolver.getZoneOffset(engineId);
+        when(engineTimeResolver.isUnavailable(engineId)).thenReturn(true);
+
+        //when
+        Optional<ZoneOffset> offset = resolver.getZoneOffset(engineId);
+
+        //then
+        assertThat(offset).contains(ZoneOffset.ofHours(4));
+        assertThat(requestCount.get()).isEqualTo(1);
     }
 
     @Test
@@ -123,6 +226,47 @@ class EngineZoneOffsetResolverTest {
 
         assertThat(resolver.getZoneOffset(unknownTypeEngineId)).isEmpty();
         assertThat(requestCount.get()).isZero();
+        assertThat(resolver.isStoredUnsupported(unknownTypeEngineId)).isTrue();
+    }
+
+    @Test
+    @DisplayName("Engine of a type without offset sources is not loaded again until it is invalidated")
+    void givenUnsupportedEngine_whenGetZoneOffsetAgain_thenEngineNotLoadedUntilInvalidated() {
+        //given
+        UUID unknownTypeEngineId = UUID.randomUUID();
+        BpmEngine unknownTypeEngine = mock(BpmEngine.class);
+        when(engineService.findEngineByUuid(unknownTypeEngineId)).thenReturn(unknownTypeEngine);
+        resolver.getZoneOffset(unknownTypeEngineId);
+
+        //when
+        resolver.getZoneOffset(unknownTypeEngineId);
+
+        //then
+        verify(engineService, times(1)).findEngineByUuid(unknownTypeEngineId);
+
+        //when the type of the engine is changed
+        when(unknownTypeEngine.getType()).thenReturn(EngineType.CAMUNDA_7);
+        when(unknownTypeEngine.getBaseUrl()).thenReturn("http://localhost:8080/engine-rest");
+        responses.put(DEPLOYMENTS_PATH, "[{\"deploymentTime\":\"2026-10-06T16:40:13.533+0400\"}]");
+        resolver.invalidate(unknownTypeEngineId);
+
+        //then
+        assertThat(resolver.getZoneOffset(unknownTypeEngineId)).contains(ZoneOffset.ofHours(4));
+        assertThat(resolver.isStoredUnsupported(unknownTypeEngineId)).isFalse();
+    }
+
+    @Test
+    @DisplayName("Engine with offset sources is not stored as unsupported, whether the offset is known or not")
+    void givenEngineWithSources_whenIsStoredUnsupported_thenFalse() {
+        //given
+        responses.put(DEPLOYMENTS_PATH, "[]");
+        responses.put(HISTORY_PATH, "[]");
+
+        //when
+        resolver.getZoneOffset(engineId);
+
+        //then
+        assertThat(resolver.isStoredUnsupported(engineId)).isFalse();
     }
 
     @Test
@@ -160,14 +304,18 @@ class EngineZoneOffsetResolverTest {
         TestEngineZoneOffsetResolver(EngineService engineService, EngineAuthenticator engineAuthenticator,
                                      EngineProperties engineProperties,
                                      EngineConnectionCheckProperties connectionCheckProperties,
-                                     EngineOperationServiceProvider engineOperationServiceProvider) {
+                                     EngineOperationServiceProvider engineOperationServiceProvider,
+                                     EngineTimeResolver engineTimeResolver) {
             super(engineService, engineAuthenticator, engineProperties, connectionCheckProperties,
-                    engineOperationServiceProvider);
+                    engineOperationServiceProvider, engineTimeResolver);
         }
 
         @Override
         protected String requestEngine(BpmEngine engine, String path) {
             requestCount.incrementAndGet();
+            if (failingPaths.contains(path)) {
+                throw new ResourceAccessException("Connection refused", new IOException("Connection refused"));
+            }
             return responses.get(path);
         }
     }

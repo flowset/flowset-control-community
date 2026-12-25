@@ -12,6 +12,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.Route;
 import io.flowset.control.service.engine.auth.EngineAuthStateService;
 import io.jmix.core.EntityStates;
+import io.jmix.core.Messages;
 import io.jmix.core.SaveContext;
 import io.jmix.flowui.DialogWindows;
 import io.jmix.flowui.Fragments;
@@ -30,8 +31,8 @@ import io.jmix.flowui.view.*;
 import io.flowset.control.action.TestEngineConnectionAction;
 import io.flowset.control.entity.engine.*;
 import io.flowset.control.service.engine.EngineService;
+import io.flowset.control.service.engine.EngineTimeResult;
 import io.flowset.control.service.engine.EngineTimeService;
-import io.flowset.control.service.engine.EngineTimeView;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
@@ -60,6 +61,8 @@ public class BpmEngineDetailView extends StandardDetailView<BpmEngine> {
     protected EntityStates entityStates;
     @Autowired
     protected EngineTimeService engineTimeService;
+    @Autowired
+    protected Messages messages;
     @Autowired
     protected BuildProperties buildProperties;
     @Autowired
@@ -292,11 +295,16 @@ public class BpmEngineDetailView extends StandardDetailView<BpmEngine> {
 
     protected void updateTimeField() {
         if (getEditedEntity().getId() != null) {
-            EngineTimeView engineTime = engineTimeService.getEngineTimeView(getEditedEntity().getId());
+            String text = switch (engineTimeService.getEngineTimeView(getEditedEntity().getId())) {
+                case EngineTimeResult.Available available -> available.time().serverTime();
+                case EngineTimeResult.Unavailable unavailable -> messages.getMessage("engineTime.unavailable");
+                case EngineTimeResult.NotSupported notSupported -> messages.getMessage("engineTime.notSupported");
+                case EngineTimeResult.Unknown unknown -> null;
+            };
 
-            dateTimeBox.setVisible(engineTime != null);
-            if (engineTime != null) {
-                dateTimeField.setTypedValue(engineTime.serverTime());
+            dateTimeBox.setVisible(text != null);
+            if (text != null) {
+                dateTimeField.setTypedValue(text);
             }
         }
     }

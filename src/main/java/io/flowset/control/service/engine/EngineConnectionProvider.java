@@ -10,11 +10,13 @@ import io.flowset.control.entity.engine.BpmEngine;
 import io.flowset.control.entity.engine.EngineType;
 import io.flowset.control.exception.EngineConnectionFailedException;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.List;
 
 /**
- * Connects to the BPM engines of one engine type: checks the connection, loads the engine version and tells
- * where the engine serializes dates with the offset of its server. The implementation for an engine type is
+ * Connects to the BPM engines of one engine type: checks the connection, loads the engine version, gives the
+ * source of the engine time and tells where the engine serializes dates with the offset of its server. The implementation for an engine type is
  * picked by {@link EngineOperationServiceProvider#getConnectionProvider(EngineType)}.
  */
 public interface EngineConnectionProvider {
@@ -35,6 +37,16 @@ public interface EngineConnectionProvider {
      * @throws EngineConnectionFailedException if the engine is not available
      */
     String getVersion(BpmEngine engine);
+
+    /**
+     * Returns the request to obtain the current time of the engine. The time is taken from the {@code Date} header
+     * of the response, so any lightweight request suits.
+     *
+     * @param engine the engine to build the request for
+     * @return the request, or {@code null} if the time cannot be obtained from the engine
+     */
+    @Nullable
+    EngineTimeSource getTimeSource(BpmEngine engine);
 
     /**
      * Returns the requests to obtain a date serialized by the engine with the offset of its server, in order of
