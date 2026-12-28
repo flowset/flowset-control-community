@@ -45,6 +45,7 @@ import java.util.stream.Collectors;
 
 import static io.flowset.control.service.variable.VariableUtils.createVariableMap;
 import static io.flowset.control.util.EngineRestUtils.getCountResult;
+import static io.flowset.control.util.ExceptionUtils.createConnectionFailedException;
 import static io.flowset.control.util.ExceptionUtils.isConnectionError;
 import static io.flowset.control.util.QueryUtils.*;
 
@@ -107,7 +108,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
             }
             if (isConnectionError(rootCause)) {
                 log.error("Unable to load historic process instances because of connection error: {}", e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }
@@ -174,7 +175,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
             }
             if (isConnectionError(rootCause)) {
                 log.error("Unable to load historic process instances count because of connection error: {}", e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }
@@ -196,7 +197,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
             }
             if (isConnectionError(rootCause)) {
                 log.error("Unable to load runtime process instances count because of connection error: {}", e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }
@@ -222,7 +223,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
             }
             if (isConnectionError(rootCause)) {
                 log.error("Unable to load process instance by id '{}' because of connection error: {}", processInstanceId, e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             if (rootCause instanceof FeignException feignException && feignException.status() == 404) {
                 log.warn("Process instance by id '{}' not found: {}", processInstanceId, e.getMessage());
@@ -253,7 +254,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
             }
             if (isConnectionError(rootCause)) {
                 log.error("Unable to start process by definitionId by id '{}' because of connection error: {}", processDefinitionId, e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }
@@ -270,7 +271,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
             }
             if (isConnectionError(rootCause)) {
                 log.error("Unable to suspend process instance by id '{}' because of connection error: {}", processInstanceId, e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }
@@ -287,7 +288,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
             }
             if (isConnectionError(rootCause)) {
                 log.error("Unable to activate process instance by id '{}' because of connection error: {}", processInstanceId, e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }
@@ -304,7 +305,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
             }
             if (isConnectionError(rootCause)) {
                 log.error("Unable to terminate process instance by id '{}' because of connection error: {}", processInstanceId, e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }
@@ -337,7 +338,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
             }
             if (isConnectionError(rootCause)) {
                 log.error("Unable to terminate process instances because of connection error: {}", e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }
@@ -365,7 +366,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
             }
             if (isConnectionError(rootCause)) {
                 log.error("Unable to terminate process instances because of connection error: {}", e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }
@@ -394,7 +395,7 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
             }
             if (isConnectionError(rootCause)) {
                 log.error("Unable to suspend process instances because of connection error: {}", e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }

@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+import static io.flowset.control.util.ExceptionUtils.createConnectionFailedException;
 import static io.flowset.control.util.ExceptionUtils.isConnectionError;
 
 @EngineServiceDelegate
@@ -50,7 +51,7 @@ public class Camunda7MigrationServiceImpl implements MigrationService {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
                 log.error("Unable create process instance migration plan because of connection error: {}", e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }
@@ -90,7 +91,7 @@ public class Camunda7MigrationServiceImpl implements MigrationService {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
                 log.error("Unable create process definition migration plan because of connection error: {}", e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }

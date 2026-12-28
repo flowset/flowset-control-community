@@ -30,6 +30,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+import static io.flowset.control.util.ExceptionUtils.createConnectionFailedException;
 import static io.flowset.control.util.ExceptionUtils.isConnectionError;
 import static io.flowset.control.util.QueryUtils.*;
 
@@ -127,7 +128,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
             }
             if (isConnectionError(rootCause)) {
                 log.error("Unable to load process definitions because of connection error: {}", e.getMessage());
-                throw new EngineConnectionFailedException(rootCause.getMessage(), -1, rootCause.getMessage());
+                throw createConnectionFailedException(rootCause, rootCause);
             }
             throw e;
         }
@@ -146,7 +147,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
             }
             if (isConnectionError(rootCause)) {
                 log.error("Unable to load get count of process definitions because of connection error: {}", e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }
@@ -167,7 +168,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
             }
             if (isConnectionError(rootCause)) {
                 log.error("Unable load process definition by id '{}' because of connection error: {}", processDefinitionId, e.getMessage());
-                throw new EngineConnectionFailedException(rootCause.getMessage(), -1, rootCause.getMessage());
+                throw createConnectionFailedException(rootCause, rootCause);
             }
             throw e;
         }
@@ -211,7 +212,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
                 log.error("Unable to activate process definition by id '{}' because of connection error: {}", processDefinitionId, e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }
@@ -225,7 +226,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
                 log.error("Unable to activate process definition by key '{}' because of connection error: {}", processDefinitionKey, e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }
@@ -239,7 +240,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
                 log.error("Unable to suspend process definition by id '{}' because of connection error: {}", processDefinitionId, e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }
@@ -253,7 +254,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
                 log.error("Unable to suspend process definition by key '{}' because of connection error: {}", processDefinitionKey, e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }
@@ -272,7 +273,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
                 log.error("Unable to delete process definition by key '{}' because of connection error: {}", processDefinitionKey, e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }
@@ -305,7 +306,7 @@ public class Camunda7ProcessDefinitionServiceImpl implements ProcessDefinitionSe
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
                 log.error("Unable to delete process definition by id '{}' because of connection error: {}", processDefinitionId, e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }

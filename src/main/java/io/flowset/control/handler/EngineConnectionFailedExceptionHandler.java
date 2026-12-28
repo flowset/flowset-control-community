@@ -9,6 +9,7 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 import io.flowset.control.entity.engine.BpmEngine;
 import io.flowset.control.exception.EngineConnectionFailedException;
+import io.flowset.control.exception.EngineRequestTimeoutException;
 import io.flowset.control.exception.ViewEngineConnectionFailedException;
 import io.flowset.control.service.engine.EngineService;
 import io.jmix.core.Messages;
@@ -42,7 +43,8 @@ public class EngineConnectionFailedExceptionHandler extends AbstractUiExceptionH
                                                   UiProperties uiProperties, Dialogs dialogs,
                                                   EngineService engineService, UiComponents uiComponents,
                                                   Messages messages) {
-        super(ViewEngineConnectionFailedException.class.getName(), EngineConnectionFailedException.class.getName());
+        super(ViewEngineConnectionFailedException.class.getName(), EngineConnectionFailedException.class.getName(),
+                EngineRequestTimeoutException.class.getName());
         this.notifications = notifications;
         this.viewNavigationSupport = viewNavigationSupport;
         this.uiProperties = uiProperties;
@@ -55,10 +57,11 @@ public class EngineConnectionFailedExceptionHandler extends AbstractUiExceptionH
 
     @Override
     protected void doHandle(String className, String message, @Nullable Throwable throwable) {
+        boolean requestTimeout = isRequestTimeout(throwable);
         if (throwable instanceof ViewEngineConnectionFailedException) {
             dialogs.createOptionDialog()
-                    .withHeader(messages.getMessage(getClass(), "exceptionDialog.engineNotAvailable.header"))
-                    .withContent(createContent())
+                    .withHeader(messages.getMessage(getClass(), getHeaderKey(requestTimeout)))
+                    .withContent(createContent(requestTimeout))
                     .withActions(new BaseAction<>("retry")
                                     .withText(messages.getMessage("actions.Retry"))
                                     .withIcon(VaadinIcon.REFRESH.create())
@@ -72,15 +75,15 @@ public class EngineConnectionFailedExceptionHandler extends AbstractUiExceptionH
                                     }))
                     .open();
         } else if (throwable instanceof EngineConnectionFailedException) {
-            notifications.create(messages.getMessage(getClass(), "exceptionDialog.engineNotAvailable.header"),
-                            getErrorText())
+            notifications.create(messages.getMessage(getClass(), getHeaderKey(requestTimeout)),
+                            getErrorText(requestTimeout))
                     .withType(Notifications.Type.ERROR)
                     .show();
         }
 
     }
 
-    protected HorizontalLayout createContent() {
+    protected HorizontalLayout createContent(boolean requestTimeout) {
         HorizontalLayout horizontalLayout = uiComponents.create(HorizontalLayout.class);
         horizontalLayout.setAlignItems(FlexComponent.Alignment.CENTER);
         horizontalLayout.addClassNames(LumoUtility.Border.ALL, LumoUtility.BorderRadius.LARGE,
@@ -90,7 +93,7 @@ public class EngineConnectionFailedExceptionHandler extends AbstractUiExceptionH
         warningIcon.setSize("1.25em");
         warningIcon.addClassNames(LumoUtility.TextColor.ERROR);
 
-        String text = getErrorText();
+        String text = getErrorText(requestTimeout);
         Span description = new Span(text);
         description.addClassNames(LumoUtility.TextColor.ERROR, LumoUtility.Whitespace.PRE, LumoUtility.FontSize.SMALL);
 
@@ -98,14 +101,36 @@ public class EngineConnectionFailedExceptionHandler extends AbstractUiExceptionH
         return horizontalLayout;
     }
 
-    protected String getErrorText() {
+    protected String getErrorText(boolean requestTimeout) {
         BpmEngine selectedEngine = engineService.getSelectedEngine();
+        String messagePrefix = requestTimeout ? "exceptionDialog.engineRequestTimeout" : "exceptionDialog.engineNotAvailable";
         String text;
         if (selectedEngine != null) {
-            text = messages.formatMessage(getClass(), "exceptionDialog.engineNotAvailable.engineDescription", selectedEngine.getBaseUrl());
+            text = messages.formatMessage(getClass(), messagePrefix + ".engineDescription", selectedEngine.getBaseUrl());
         } else {
-            text = messages.getMessage(getClass(), "exceptionDialog.engineNotAvailable.defaultDescription");
+            text = messages.getMessage(getClass(), messagePrefix + ".defaultDescription");
         }
         return text;
+    }
+
+    protected String getHeaderKey(boolean requestTimeout) {
+        return (requestTimeout ? "exceptionDialog.engineRequestTimeout" : "exceptionDialog.engineNotAvailable") + ".header";
+    }
+
+    /**
+     * Determines whether the handled exception was caused by a request timeout.
+     *
+     * @param throwable the handled exception
+     * @return true if the exception or one of its causes is a request timeout
+     */
+    protected boolean isRequestTimeout(@Nullable Throwable throwable) {
+        Throwable current = throwable;
+        while (current != null) {
+            if (current instanceof EngineRequestTimeoutException) {
+                return true;
+            }
+            current = current.getCause();
+        }
+        return false;
     }
 }

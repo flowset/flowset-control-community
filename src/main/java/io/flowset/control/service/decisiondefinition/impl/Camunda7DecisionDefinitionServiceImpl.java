@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.*;
 
+import static io.flowset.control.util.ExceptionUtils.createConnectionFailedException;
 import static io.flowset.control.util.ExceptionUtils.isConnectionError;
 import static io.flowset.control.util.QueryUtils.*;
 
@@ -109,7 +110,7 @@ public class Camunda7DecisionDefinitionServiceImpl implements DecisionDefinition
             }
             if (isConnectionError(rootCause)) {
                 log.error("Unable to load decision definitions because of connection error: {}", e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }
@@ -138,7 +139,7 @@ public class Camunda7DecisionDefinitionServiceImpl implements DecisionDefinition
             if (isConnectionError(rootCause)) {
                 log.error("Unable load decision definition by id '{}' because of connection error: {}",
                         decisionDefinitionId, e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
             throw e;
         }
@@ -194,7 +195,7 @@ public class Camunda7DecisionDefinitionServiceImpl implements DecisionDefinition
             }
             if (isConnectionError(rootCause)) {
                 log.error("Unable load decision definition by ids because of connection error: {}", e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
 
             throw e;

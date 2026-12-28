@@ -39,6 +39,7 @@ import java.io.File;
 import java.util.*;
 
 import static io.flowset.control.util.EngineRestUtils.getCountResult;
+import static io.flowset.control.util.ExceptionUtils.createConnectionFailedException;
 import static io.flowset.control.util.ExceptionUtils.isConnectionError;
 
 @EngineServiceDelegate
@@ -122,7 +123,7 @@ public class Camunda7VariableServiceImpl implements VariableService {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
                 log.error("Unable get runtime variables by id '{}' because of connection error: {}", variableInstanceId, e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
 
             throw e;
@@ -176,7 +177,7 @@ public class Camunda7VariableServiceImpl implements VariableService {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
                 log.error("Unable get runtime variables count because of connection error: {}", e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
 
             throw e;
@@ -197,7 +198,7 @@ public class Camunda7VariableServiceImpl implements VariableService {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
                 log.error("Unable get historic variables count because of connection error: {}", e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
 
             throw e;
@@ -234,7 +235,7 @@ public class Camunda7VariableServiceImpl implements VariableService {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
                 log.error("Unable update local variable {} because of connection error: {}", variableInstanceData.getName(), e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
 
             throw e;
@@ -282,7 +283,7 @@ public class Camunda7VariableServiceImpl implements VariableService {
             if (isConnectionError(rootCause)) {
                 log.error("Unable remove local variables for executions {} because of connection error: {}",
                         namesByExecutionId.keySet(), e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), -1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause);
             }
 
             throw e;
