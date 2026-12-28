@@ -39,6 +39,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+import static io.flowset.control.util.ExceptionUtils.createConnectionFailedException;
 import static io.flowset.control.util.ExceptionUtils.isConnectionError;
 import static io.flowset.control.util.QueryUtils.*;
 
@@ -88,7 +89,7 @@ public class Camunda7DeploymentServiceImpl implements DeploymentService {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
                 log.error("Unable to deployment '{}' because of connection error: {}", getDeploymentLogName(context), e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), 1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause, 1);
             }
             throw e;
         }
@@ -112,7 +113,7 @@ public class Camunda7DeploymentServiceImpl implements DeploymentService {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
                 log.error("Unable to load deployment by id '{}' because of connection error: {}", deploymentId, e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), 1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause, 1);
             }
             if (e instanceof FeignException feignException && feignException.status() == 404) {
                 log.error("Unable to find deployment by id {}", deploymentId, e);
@@ -148,7 +149,7 @@ public class Camunda7DeploymentServiceImpl implements DeploymentService {
             }
             if (isConnectionError(rootCause)) {
                 log.error("Unable to load deployments because of connection error: {}", e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), 1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause, 1);
             }
             throw e;
         }
@@ -168,7 +169,7 @@ public class Camunda7DeploymentServiceImpl implements DeploymentService {
             }
             if (isConnectionError(rootCause)) {
                 log.error("Unable to load count deployments because of connection error: {}", e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), 1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause, 1);
             }
             throw e;
         }
@@ -232,7 +233,7 @@ public class Camunda7DeploymentServiceImpl implements DeploymentService {
             Throwable rootCause = ExceptionUtils.getRootCause(e);
             if (isConnectionError(rootCause)) {
                 log.error("Unable to delete deployment by id '{}' because of connection error: {}", deploymentId, e.getMessage());
-                throw new EngineConnectionFailedException(e.getMessage(), 1, e.getMessage());
+                throw createConnectionFailedException(e, rootCause, 1);
             }
             throw e;
         }
