@@ -5,6 +5,7 @@
 
 package io.flowset.control.service.incident.impl;
 
+import io.flowset.control.datatype.EngineDateTime;
 import feign.utils.ExceptionUtils;
 import io.jmix.core.Messages;
 import io.jmix.core.Sort;
@@ -368,11 +369,11 @@ public class Camunda7IncidentServiceImpl implements IncidentService {
 
     @Nullable
     protected OffsetDateTime getTimestampBefore(IncidentFilter filter) {
-        return filter != null ? filter.getIncidentTimestampBefore() : null;
+        return filter != null ? EngineDateTime.unwrap(filter.getIncidentTimestampBefore()) : null;
     }
 
     @Nullable
     protected OffsetDateTime getTimestampAfter(IncidentFilter filter) {
-        return filter != null ? filter.getIncidentTimestampAfter() : null;
+        return filter != null ? EngineDateTime.unwrap(filter.getIncidentTimestampAfter()) : null;
     }
 }

@@ -15,7 +15,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Date;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = EngineDateTimeMapper.class)
 public abstract class DecisionInstanceMapper {
 
     @Autowired
@@ -44,11 +44,4 @@ public abstract class DecisionInstanceMapper {
         return metadata.create(HistoricDecisionOutputInstanceShortData.class);
     }
 
-    OffsetDateTime map(Date value) {
-        if (value == null) {
-            return null;
-        }
-
-        return value.toInstant().atOffset(ZoneOffset.UTC);
-    }
 }

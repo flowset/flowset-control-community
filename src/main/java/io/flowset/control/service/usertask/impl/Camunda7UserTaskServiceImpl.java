@@ -5,6 +5,7 @@
 
 package io.flowset.control.service.usertask.impl;
 
+import io.flowset.control.datatype.EngineDateTime;
 import feign.utils.ExceptionUtils;
 import io.jmix.core.Sort;
 import io.flowset.control.entity.UserTaskData;
@@ -217,8 +218,8 @@ public class Camunda7UserTaskServiceImpl implements UserTaskService {
             wrapAndAddStringIfNotEmpty(filter.getTaskKeyLike(), taskQueryDto::setTaskDefinitionKeyLike);
             wrapAndAddStringIfNotEmpty(filter.getTaskNameLike(), taskQueryDto::setNameLike);
 
-            addIfNotNull(filter.getCreatedAfter(), taskQueryDto::createdAfter);
-            addIfNotNull(filter.getCreatedBefore(), taskQueryDto::createdBefore);
+            addIfNotNull(EngineDateTime.unwrap(filter.getCreatedAfter()), taskQueryDto::createdAfter);
+            addIfNotNull(EngineDateTime.unwrap(filter.getCreatedBefore()), taskQueryDto::createdBefore);
 
             taskQueryDto.setAssigned(filter.getAssigned());
             taskQueryDto.setUnassigned(filter.getUnassigned());

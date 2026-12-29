@@ -5,6 +5,7 @@
 
 package io.flowset.control.service.deployment;
 
+import io.flowset.control.datatype.EngineDateTime;
 import io.flowset.control.entity.filter.DeploymentFilter;
 import io.flowset.control.exception.EngineConnectionFailedException;
 import io.jmix.core.DataManager;
@@ -221,7 +222,7 @@ public class Camunda7DeploymentServiceTest extends AbstractCamunda7IntegrationTe
         camundaRestTestHelper.createDeployment(camunda7, "test_support/contractApproval.bpmn");
 
         DeploymentFilter filter = dataManager.create(DeploymentFilter.class);
-        filter.setDeploymentAfter(OffsetDateTime.now().plusHours(1));
+        filter.setDeploymentAfter(EngineDateTime.of(OffsetDateTime.now().plusHours(1)));
 
         //when
         long count = deploymentService.getCount(filter);
@@ -238,7 +239,7 @@ public class Camunda7DeploymentServiceTest extends AbstractCamunda7IntegrationTe
         camundaRestTestHelper.createDeployment(camunda7, "test_support/contractApproval.bpmn");
 
         DeploymentFilter filter = dataManager.create(DeploymentFilter.class);
-        filter.setDeploymentBefore(OffsetDateTime.now().minusHours(1));
+        filter.setDeploymentBefore(EngineDateTime.of(OffsetDateTime.now().minusHours(1)));
 
         //when
         long count = deploymentService.getCount(filter);

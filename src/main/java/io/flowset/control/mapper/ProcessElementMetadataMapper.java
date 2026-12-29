@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = EngineDateTimeMapper.class)
 public abstract class ProcessElementMetadataMapper {
     @Autowired
     Metadata metadata;

@@ -14,6 +14,7 @@ import io.flowset.control.facet.urlqueryparameters.DeploymentListQueryParamBinde
 import io.flowset.control.view.AbstractListViewWithDelayedLoad;
 import io.jmix.core.DataLoadContext;
 import io.jmix.core.LoadContext;
+import io.flowset.control.service.engine.EngineDateTimeConverter;
 import io.jmix.core.Metadata;
 import io.jmix.flowui.component.ComponentContainer;
 import io.jmix.flowui.component.formlayout.JmixFormLayout;
@@ -42,6 +43,8 @@ public class DeploymentListView extends AbstractListViewWithDelayedLoad<Deployme
     protected UrlQueryParametersFacet urlQueryParameters;
     @Autowired
     protected DeploymentService deploymentService;
+    @Autowired
+    protected EngineDateTimeConverter engineDateTimeConverter;
     @Autowired
     protected Metadata metadata;
 
@@ -147,7 +150,8 @@ public class DeploymentListView extends AbstractListViewWithDelayedLoad<Deployme
     }
 
     protected void registerQueryParamBinders() {
-        queryParamBinder = new DeploymentListQueryParamBinder(deploymentFilterDc, this::startLoadData, filterFormLayout);
+        queryParamBinder = new DeploymentListQueryParamBinder(deploymentFilterDc, this::startLoadData, filterFormLayout,
+                engineDateTimeConverter);
         urlQueryParameters.registerBinder(queryParamBinder);
         registerPaginationParameterBinder(pagination);
     }

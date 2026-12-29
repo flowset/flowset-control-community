@@ -18,16 +18,17 @@ import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.dom.Style;
 import com.vaadin.flow.function.SerializableSupplier;
 import com.vaadin.flow.theme.lumo.LumoUtility;
+import io.flowset.control.datatype.EngineDateTime;
+import io.flowset.control.datatype.EngineDateTimeDatatype;
 import io.flowset.control.entity.decisiondefinition.DecisionDefinitionData;
-import io.flowset.control.entity.engine.BpmEngine;
 import io.flowset.control.entity.processdefinition.ProcessDefinitionData;
 import io.flowset.control.entity.processinstance.ProcessInstanceState;
 import io.flowset.control.security.UserTimeZoneResolver;
-import io.flowset.control.service.engine.EngineService;
-import io.flowset.control.service.engine.EngineTimeService;
+import io.flowset.control.service.engine.EngineDateTimeConverter;
 import io.flowset.control.view.processinstance.LazyTabContent;
 import io.jmix.core.Messages;
 import io.jmix.core.metamodel.datatype.DatatypeFormatter;
+import io.jmix.core.security.CurrentAuthentication;
 import io.jmix.flowui.UiComponents;
 import io.jmix.flowui.component.grid.DataGrid;
 import io.jmix.flowui.component.grid.DataGridColumn;
@@ -38,14 +39,14 @@ import io.jmix.flowui.view.DialogWindow;
 import io.jmix.flowui.view.View;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.ApplicationContext;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
-import java.time.temporal.ChronoUnit;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.TimeZone;
 import java.util.function.Function;
@@ -93,116 +94,73 @@ public class ComponentHelper {
         return span;
     }
 
-    public Span createDateSpan(@Nullable OffsetDateTime date) {
+    public Span createDateSpan(@Nullable EngineDateTime date) {
         Span span = uiComponents.create(Span.class);
 
         if (date != null) {
-            String formattedDateTime = formatCurrentEngineOffsetDateTime(date);
-            span.setText(formattedDateTime);
+            span.setText(formatEngineDateTime(date));
         }
 
         return span;
     }
 
     /**
-     * Format dateTime for timeZone.
+     * Formats a date of the current engine for the user: by the clock of Flowset Control and in the time zone of
+     * the current user.
      *
-     * @param dateTime nullable dateTime
-     * @param timeZone timezone
-     * @return formatted dateTime or null if dateTime is null
+     * @param dateTime the date by the clock of the current engine
+     * @return the formatted date, {@code null} if there is no date
      */
     @Nullable
-    public String formatOffsetDateTime(@Nullable OffsetDateTime dateTime, TimeZone timeZone) {
-        if (dateTime == null) {
-            return null;
-        }
-
-        LocalDateTime timestamp = dateTime.atZoneSameInstant(timeZone.toZoneId()).toLocalDateTime();
-        return datatypeFormatter.formatLocalDateTime(timestamp);
-    }
-
-    /**
-     * Format dateTime from engine with current user timeZone.
-     *
-     * @param dateTime nullable dateTime
-     * @return formatted dateTime or null if dateTime is null
-     */
-    @Nullable
-    public String formatCurrentEngineOffsetDateTime(@Nullable OffsetDateTime dateTime) {
+    public String formatEngineDateTime(@Nullable EngineDateTime dateTime) {
         if (dateTime == null) {
             return null;
         }
 
         TimeZone timeZone = applicationContext.getBean(UserTimeZoneResolver.class).getTimeZone();
-        return formatCurrentEngineOffsetDateTime(dateTime, timeZone);
+        return formatEngineDateTime(dateTime, timeZone);
     }
 
     /**
-     * Convert current user localDateTime to engine's offsetDateTime using zoneId and current engine offset.
+     * Formats a date of the current engine for the user: by the clock of Flowset Control and in the given time
+     * zone.
      *
-     * @param localDateTime nullable user dateTime
-     * @param zoneId        nullable zoneId (using current user if null)
-     * @return converted dateTime for current engine or null if localDateTime is null
+     * @param dateTime the date by the clock of the current engine
+     * @param timeZone the time zone to show the date in
+     * @return the formatted date, {@code null} if there is no date
      */
     @Nullable
-    public OffsetDateTime convertCurrentEngineOffsetDateTimeFilterValue(@Nullable LocalDateTime localDateTime, @Nullable ZoneId zoneId) {
+    public String formatEngineDateTime(@Nullable EngineDateTime dateTime, TimeZone timeZone) {
+        if (dateTime == null) {
+            return null;
+        }
+
+        Locale locale = applicationContext.getBean(CurrentAuthentication.class).getLocale();
+        return applicationContext.getBean(EngineDateTimeDatatype.class).formatForUser(dateTime, locale, timeZone);
+    }
+
+    /**
+     * Converts a date-time entered by the user to a date of the current engine.
+     *
+     * @param localDateTime the entered date-time, {@code null} if nothing is entered
+     * @param zoneId        the time zone the date-time is entered in, {@code null} to use the time zone of the
+     *                      current user
+     * @return the date by the clock of the current engine, {@code null} if nothing is entered
+     */
+    @Nullable
+    public EngineDateTime toEngineDateTime(@Nullable LocalDateTime localDateTime, @Nullable ZoneId zoneId) {
         if (localDateTime == null) {
             return null;
         }
 
-        TimeZone timeZone = applicationContext.getBean(UserTimeZoneResolver.class).getTimeZone();
-
         if (zoneId == null) {
-            zoneId = timeZone.toZoneId();
+            zoneId = applicationContext.getBean(UserTimeZoneResolver.class).getTimeZone().toZoneId();
         }
 
-        OffsetDateTime rawOffsetDateTime = localDateTime.atZone(zoneId)
+        OffsetDateTime userDateTime = localDateTime.atZone(zoneId)
                 .withZoneSameInstant(TimeZone.getDefault().toZoneId())
                 .toOffsetDateTime();
-
-        EngineService engineService = applicationContext.getBean(EngineService.class);
-
-        BpmEngine selectedEngine = engineService.getSelectedEngine();
-        if (selectedEngine == null) {
-            return rawOffsetDateTime;
-        }
-
-        EngineTimeService engineTimeService = applicationContext.getBean(EngineTimeService.class);
-        Long engineOffset = engineTimeService.getEngineOffsetInMillis(selectedEngine.getId());
-        if (engineOffset == null) {
-            return rawOffsetDateTime;
-        }
-
-        return rawOffsetDateTime.plus(engineOffset, ChronoUnit.MILLIS);
-    }
-
-    /**
-     * Format dateTime from current engine, shifted with offset for user timeZone.
-     *
-     * @param date     OffsetDateTime from engine
-     * @param timeZone target time zone
-     * @return formatted engine date
-     */
-    @Nullable
-    public String formatCurrentEngineOffsetDateTime(@Nullable OffsetDateTime date, TimeZone timeZone) {
-        if (date == null) {
-            return null;
-        }
-
-        EngineService engineService = applicationContext.getBean(EngineService.class);
-
-        BpmEngine selectedEngine = engineService.getSelectedEngine();
-        if (selectedEngine == null) {
-            return formatOffsetDateTime(date, timeZone);
-        }
-
-        EngineTimeService engineTimeService = applicationContext.getBean(EngineTimeService.class);
-        Long engineOffset = engineTimeService.getEngineOffsetInMillis(selectedEngine.getId());
-        if (engineOffset == null) {
-            return formatOffsetDateTime(date, timeZone);
-        }
-        OffsetDateTime synchronizedDateTime = date.minus(engineOffset, ChronoUnit.MILLIS);
-        return formatOffsetDateTime(synchronizedDateTime, timeZone);
+        return applicationContext.getBean(EngineDateTimeConverter.class).toEngineDateTime(userDateTime);
     }
 
     /**

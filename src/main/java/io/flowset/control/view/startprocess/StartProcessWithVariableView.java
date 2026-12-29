@@ -21,6 +21,7 @@ import io.jmix.flowui.component.textfield.TypedTextField;
 import io.jmix.flowui.kit.action.ActionPerformedEvent;
 import io.jmix.flowui.model.CollectionContainer;
 import io.jmix.flowui.view.*;
+import io.flowset.control.view.util.VariableValueFormatter;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Objects;
@@ -30,6 +31,8 @@ import java.util.Objects;
 @EditedEntityContainer("processDefinitionDc")
 @DialogMode(width = "50em", height = "41em")
 public class StartProcessWithVariableView extends StandardDetailView<ProcessDefinitionData> {
+    @Autowired
+    protected VariableValueFormatter variableValueFormatter;
     @Autowired
     protected ProcessInstanceService processInstanceService;
     @ViewComponent
@@ -53,7 +56,7 @@ public class StartProcessWithVariableView extends StandardDetailView<ProcessDefi
 
     @Supply(to = "variableGrid.value", subject = "renderer")
     protected Renderer<VariableInstanceData> variableValueRenderer() {
-        return new TextRenderer<>(e -> e.getValue() != null ? e.getValue().toString() : null);
+        return new TextRenderer<>(e -> variableValueFormatter.format(e.getType(), e.getValue()));
     }
 
     @Override

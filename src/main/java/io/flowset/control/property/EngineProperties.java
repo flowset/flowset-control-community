@@ -46,18 +46,28 @@ public class EngineProperties {
      */
     private Long unknownZoneOffsetLifetimeInMillis;
 
+    /**
+     * The smallest difference between the clocks of a BPM engine and Flowset Control, in millis, that dates are
+     * corrected by. The difference is measured with a precision of about a second, so a smaller one is treated as
+     * no difference: otherwise dates of an engine with a synchronized clock would be shifted by the measurement
+     * error.
+     */
+    private Long clockDifferenceThresholdInMillis;
+
     public EngineProperties(String baseUrl,
                             @DefaultValue("Camunda") String name,
                             AuthProperties auth,
                             @DefaultValue("60000") Long offsetLifetimeInMillis,
                             @DefaultValue("3600000") Long zoneOffsetLifetimeInMillis,
-                            @DefaultValue("60000") Long unknownZoneOffsetLifetimeInMillis) {
+                            @DefaultValue("60000") Long unknownZoneOffsetLifetimeInMillis,
+                            @DefaultValue("2000") Long clockDifferenceThresholdInMillis) {
         this.baseUrl = baseUrl;
         this.name = name;
         this.auth = auth;
         this.offsetLifetimeInMillis = offsetLifetimeInMillis;
         this.zoneOffsetLifetimeInMillis = zoneOffsetLifetimeInMillis;
         this.unknownZoneOffsetLifetimeInMillis = unknownZoneOffsetLifetimeInMillis;
+        this.clockDifferenceThresholdInMillis = clockDifferenceThresholdInMillis;
     }
 
     @Getter

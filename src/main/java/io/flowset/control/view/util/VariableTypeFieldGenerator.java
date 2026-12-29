@@ -12,6 +12,7 @@ import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import io.flowset.control.entity.variable.CamundaVariableType;
+import io.flowset.control.security.UserTimeZoneResolver;
 import io.jmix.core.metamodel.datatype.DatatypeRegistry;
 import io.jmix.flowui.UiComponents;
 import io.jmix.flowui.component.datetimepicker.TypedDateTimePicker;
@@ -25,6 +26,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.function.Consumer;
@@ -36,6 +38,7 @@ public class VariableTypeFieldGenerator {
 
     protected final UiComponents uiComponents;
     protected final DatatypeRegistry datatypeRegistry;
+    protected final UserTimeZoneResolver userTimeZoneResolver;
 
 
     /**
@@ -135,6 +138,9 @@ public class VariableTypeFieldGenerator {
     /**
      * Creates a date-time field for values of the given Java type. Without a current value the field shows the
      * current time, truncated to minutes, and passes it to the consumer, so that the value matches what is shown.
+     * <p>
+     * A {@link Date} value is entered and shown in the time zone of the current user. A {@link LocalDateTime} value
+     * has no time zone and is passed as entered.
      *
      * @param clazz         the Java type of the value
      * @param valueConsumer the consumer of the entered value
@@ -148,6 +154,12 @@ public class VariableTypeFieldGenerator {
         TypedDateTimePicker<V> component = uiComponents.create(TypedDateTimePicker.class);
         component.setDatatype(datatypeRegistry.get(clazz));
 
+        ZoneId userZoneId = userTimeZoneResolver.getTimeZone().toZoneId();
+        if (Date.class.equals(clazz)) {
+            // Must not be set for LocalDateTime: the field would shift the entered time to the server time zone.
+            component.setZoneId(userZoneId);
+        }
+
         component.addTypedValueChangeListener(event -> {
             V value = event.getValue();
             valueConsumer.accept(value);
@@ -155,7 +167,7 @@ public class VariableTypeFieldGenerator {
 
         Object sourceValue = valueProvider.get();
         if (sourceValue == null) {
-            component.setValue(LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES));
+            component.setValue(LocalDateTime.now(userZoneId).truncatedTo(ChronoUnit.MINUTES));
             valueConsumer.accept(component.getTypedValue());
         }
         return component;

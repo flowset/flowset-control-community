@@ -6,15 +6,13 @@
 package io.flowset.control.entity.job;
 
 import io.flowset.control.annotation.EngineProperty;
-import io.flowset.control.datatype.EngineOffsetDateTimeDatatype;
+import io.flowset.control.datatype.EngineDateTime;
 import io.flowset.control.entity.engine.EngineFamily;
 import io.jmix.core.entity.annotation.JmixId;
 import io.jmix.core.metamodel.annotation.JmixEntity;
 import io.jmix.core.metamodel.annotation.JmixProperty;
-import io.jmix.core.metamodel.annotation.PropertyDatatype;
 import org.apache.commons.lang3.BooleanUtils;
 
-import java.time.OffsetDateTime;
 
 @JmixEntity
 public class JobData {
@@ -44,11 +42,9 @@ public class JobData {
     @EngineProperty(supportedFamilies = EngineFamily.CAMUNDA_7)
     protected String failedActivityId;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime dueDate;
+    protected EngineDateTime dueDate;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime createTime;
+    protected EngineDateTime createTime;
 
     protected Boolean suspended;
 
@@ -137,19 +133,19 @@ public class JobData {
         this.failedActivityId = failedActivityId;
     }
 
-    public OffsetDateTime getDueDate() {
+    public EngineDateTime getDueDate() {
         return dueDate;
     }
 
-    public void setDueDate(OffsetDateTime dueDate) {
+    public void setDueDate(EngineDateTime dueDate) {
         this.dueDate = dueDate;
     }
 
-    public OffsetDateTime getCreateTime() {
+    public EngineDateTime getCreateTime() {
         return createTime;
     }
 
-    public void setCreateTime(OffsetDateTime createTime) {
+    public void setCreateTime(EngineDateTime createTime) {
         this.createTime = createTime;
     }
 

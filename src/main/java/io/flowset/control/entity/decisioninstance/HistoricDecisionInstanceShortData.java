@@ -1,14 +1,12 @@
 package io.flowset.control.entity.decisioninstance;
 
 import io.flowset.control.annotation.EngineProperty;
-import io.flowset.control.datatype.EngineOffsetDateTimeDatatype;
+import io.flowset.control.datatype.EngineDateTime;
 import io.flowset.control.entity.engine.EngineFamily;
 import io.jmix.core.entity.annotation.JmixId;
 import io.jmix.core.metamodel.annotation.JmixEntity;
 import io.jmix.core.metamodel.annotation.JmixProperty;
-import io.jmix.core.metamodel.annotation.PropertyDatatype;
 
-import java.time.OffsetDateTime;
 import java.util.List;
 
 @JmixEntity
@@ -25,8 +23,7 @@ public class HistoricDecisionInstanceShortData {
     protected String decisionDefinitionKey;
 
     @EngineProperty(supportedFamilies = EngineFamily.CAMUNDA_7)
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime evaluationTime;
+    protected EngineDateTime evaluationTime;
 
     protected String processDefinitionKey;
 
@@ -76,11 +73,11 @@ public class HistoricDecisionInstanceShortData {
         this.decisionDefinitionKey = decisionDefinitionKey;
     }
 
-    public OffsetDateTime getEvaluationTime() {
+    public EngineDateTime getEvaluationTime() {
         return evaluationTime;
     }
 
-    public void setEvaluationTime(OffsetDateTime evaluationTime) {
+    public void setEvaluationTime(EngineDateTime evaluationTime) {
         this.evaluationTime = evaluationTime;
     }
 

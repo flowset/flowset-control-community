@@ -23,7 +23,7 @@ import java.util.Date;
 import java.util.Map;
 import java.util.Objects;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = EngineDateTimeMapper.class)
 public abstract class VariableMapper {
 
 

@@ -29,6 +29,8 @@ import io.flowset.control.service.decisioninstance.DecisionInstanceService;
 import io.flowset.uikit.component.dmnviewer.command.ShowDecisionInstanceCmd;
 import io.flowset.uikit.component.dmnviewer.model.DecisionInstanceOutputData;
 import io.flowset.uikit.fragment.dmnviewer.DmnViewerFragment;
+import io.flowset.control.view.util.VariableValueFormatter;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Objects;
@@ -40,6 +42,8 @@ import java.util.Objects;
 @DialogMode(minWidth = "80em", width = "90%", minHeight = "50em", height = "80%")
 @PrimaryDetailView(HistoricDecisionInstanceShortData.class)
 public class DecisionInstanceDetailView extends StandardDetailView<HistoricDecisionInstanceShortData> {
+    @Autowired
+    protected VariableValueFormatter variableValueFormatter;
 
     @Autowired
     protected DecisionDefinitionService decisionDefinitionService;
@@ -113,12 +117,12 @@ public class DecisionInstanceDetailView extends StandardDetailView<HistoricDecis
 
     @Supply(to = "inputsDataGrid.value", subject = "renderer")
     protected Renderer<HistoricDecisionInputInstanceShortData> inputValueRenderer() {
-        return new TextRenderer<>(e -> e.getValue() != null ? e.getValue().toString() : null);
+        return new TextRenderer<>(e -> variableValueFormatter.format(e.getTypeName(), e.getValue()));
     }
 
     @Supply(to = "outputsDataGrid.value", subject = "renderer")
     protected Renderer<HistoricDecisionOutputInstanceShortData> outputValueRenderer() {
-        return new TextRenderer<>(e -> e.getValue() != null ? e.getValue().toString() : null);
+        return new TextRenderer<>(e -> variableValueFormatter.format(e.getTypeName(), e.getValue()));
     }
 
     @Install(to = "decisionInstanceDl", target = Target.DATA_LOADER)
@@ -172,7 +176,7 @@ public class DecisionInstanceDetailView extends StandardDetailView<HistoricDecis
         ShowDecisionInstanceCmd decisionInstanceClientData = new ShowDecisionInstanceCmd();
         decisionInstanceClientData.setOutputDataList(decisionInstance.getOutputs().stream().map(output -> {
             DecisionInstanceOutputData result = new DecisionInstanceOutputData();
-            result.setValue(output.getValue() != null ? output.getValue().toString() : "");
+            result.setValue(StringUtils.defaultString(variableValueFormatter.format(output.getTypeName(), output.getValue())));
             result.setDataRowId(output.getRuleId());
             result.setDataColId(output.getClauseId());
             return result;

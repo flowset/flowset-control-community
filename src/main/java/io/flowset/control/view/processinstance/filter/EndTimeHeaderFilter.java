@@ -74,7 +74,7 @@ public class EndTimeHeaderFilter extends ProcessInstanceDataGridHeaderFilter imp
         LocalDateTime endTimeBefore = this.endTimeBeforeField.getValue();
         if (endTimeBefore != null) {
             ZoneId zoneId = this.endTimeBeforeField.getZoneId();
-            instanceFilter.setEndTimeBefore(componentHelper.convertCurrentEngineOffsetDateTimeFilterValue(endTimeBefore, zoneId));
+            instanceFilter.setEndTimeBefore(componentHelper.toEngineDateTime(endTimeBefore, zoneId));
         } else {
             instanceFilter.setEndTimeBefore(null);
         }
@@ -82,7 +82,7 @@ public class EndTimeHeaderFilter extends ProcessInstanceDataGridHeaderFilter imp
         LocalDateTime endTimeAfter = this.endTimeAfterField.getValue();
         if (endTimeAfter != null) {
             ZoneId zoneId = this.endTimeAfterField.getZoneId();
-            instanceFilter.setEndTimeAfter(componentHelper.convertCurrentEngineOffsetDateTimeFilterValue(endTimeAfter, zoneId));
+            instanceFilter.setEndTimeAfter(componentHelper.toEngineDateTime(endTimeAfter, zoneId));
         } else {
             instanceFilter.setEndTimeAfter(null);
         }

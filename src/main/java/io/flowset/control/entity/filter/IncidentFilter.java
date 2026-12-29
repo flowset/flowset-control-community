@@ -5,13 +5,11 @@
 
 package io.flowset.control.entity.filter;
 
-import io.flowset.control.datatype.EngineOffsetDateTimeDatatype;
+import io.flowset.control.datatype.EngineDateTime;
 import io.jmix.core.entity.annotation.JmixGeneratedValue;
 import io.jmix.core.entity.annotation.JmixId;
 import io.jmix.core.metamodel.annotation.JmixEntity;
-import io.jmix.core.metamodel.annotation.PropertyDatatype;
 
-import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @JmixEntity
@@ -34,25 +32,23 @@ public class IncidentFilter {
 
     protected String incidentMessageLike;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime incidentTimestampAfter;
+    protected EngineDateTime incidentTimestampAfter;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime incidentTimestampBefore;
+    protected EngineDateTime incidentTimestampBefore;
 
-    public void setIncidentTimestampBefore(OffsetDateTime incidentTimestampBefore) {
+    public void setIncidentTimestampBefore(EngineDateTime incidentTimestampBefore) {
         this.incidentTimestampBefore = incidentTimestampBefore;
     }
 
-    public OffsetDateTime getIncidentTimestampBefore() {
+    public EngineDateTime getIncidentTimestampBefore() {
         return incidentTimestampBefore;
     }
 
-    public OffsetDateTime getIncidentTimestampAfter() {
+    public EngineDateTime getIncidentTimestampAfter() {
         return incidentTimestampAfter;
     }
 
-    public void setIncidentTimestampAfter(OffsetDateTime incidentTimestampAfter) {
+    public void setIncidentTimestampAfter(EngineDateTime incidentTimestampAfter) {
         this.incidentTimestampAfter = incidentTimestampAfter;
     }
 

@@ -59,7 +59,7 @@ public class StartTimeHeaderFilter extends ProcessInstanceDataGridHeaderFilter i
         ProcessInstanceFilter instanceFilter = filterDc.getItem();
         if (startTimeBefore != null) {
             ZoneId zoneId = startTimeBeforeField.getZoneId();
-            instanceFilter.setStartTimeBefore(componentHelper.convertCurrentEngineOffsetDateTimeFilterValue(startTimeBefore, zoneId));
+            instanceFilter.setStartTimeBefore(componentHelper.toEngineDateTime(startTimeBefore, zoneId));
         } else {
             instanceFilter.setStartTimeBefore(null);
         }
@@ -67,7 +67,7 @@ public class StartTimeHeaderFilter extends ProcessInstanceDataGridHeaderFilter i
         LocalDateTime startTimeAfter = startTimeAfterField.getValue();
         if (startTimeAfter != null) {
             ZoneId zoneId = startTimeAfterField.getZoneId();
-            instanceFilter.setStartTimeAfter(componentHelper.convertCurrentEngineOffsetDateTimeFilterValue(startTimeAfter, zoneId));
+            instanceFilter.setStartTimeAfter(componentHelper.toEngineDateTime(startTimeAfter, zoneId));
         } else {
             instanceFilter.setStartTimeAfter(null);
         }
