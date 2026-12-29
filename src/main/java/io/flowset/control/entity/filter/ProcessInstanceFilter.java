@@ -6,17 +6,15 @@
 package io.flowset.control.entity.filter;
 
 import io.flowset.control.annotation.EngineProperty;
-import io.flowset.control.datatype.EngineOffsetDateTimeDatatype;
+import io.flowset.control.datatype.EngineDateTime;
 import io.flowset.control.entity.engine.EngineFamily;
 import io.jmix.core.entity.annotation.JmixGeneratedValue;
 import io.jmix.core.entity.annotation.JmixId;
 import io.jmix.core.metamodel.annotation.JmixEntity;
 import io.flowset.control.entity.processinstance.ProcessInstanceState;
-import io.jmix.core.metamodel.annotation.PropertyDatatype;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -38,17 +36,13 @@ public class ProcessInstanceFilter {
 
     protected String processDefinitionKey;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime startTimeAfter;
+    protected EngineDateTime startTimeAfter;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime startTimeBefore;
+    protected EngineDateTime startTimeBefore;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime endTimeAfter;
+    protected EngineDateTime endTimeAfter;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime endTimeBefore;
+    protected EngineDateTime endTimeBefore;
 
     @EngineProperty(supportedFamilies = EngineFamily.CAMUNDA_7)
     protected Boolean withIncidents;

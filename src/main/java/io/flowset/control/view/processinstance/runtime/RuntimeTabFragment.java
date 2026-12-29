@@ -61,6 +61,7 @@ import io.flowset.control.view.processvariable.VariableInstanceDataDetail;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
+import io.flowset.control.view.util.VariableValueFormatter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 import org.jspecify.annotations.Nullable;
@@ -73,6 +74,8 @@ import java.util.Set;
 
 @FragmentDescriptor("runtime-tab-fragment.xml")
 public class RuntimeTabFragment extends Fragment<HorizontalLayout> {
+    @Autowired
+    protected VariableValueFormatter variableValueFormatter;
 
     public static final String VARIABLES_TAB_ID = "runtimeVariablesTab";
     public static final String USER_TASKS_TAB_ID = "userTasksTab";
@@ -742,10 +745,7 @@ public class RuntimeTabFragment extends Fragment<HorizontalLayout> {
 
     @Nullable
     protected String getVariableValueColumnText(VariableInstanceData variableInstance) {
-        if (variableInstance.getValue() != null) {
-            return variableInstance.getValue().toString();
-        }
-        return null;
+        return variableValueFormatter.format(variableInstance.getType(), variableInstance.getValue());
     }
 
     protected void updateTabCaption(int tabIndex, String messageKey, long count, VaadinIcon icon) {

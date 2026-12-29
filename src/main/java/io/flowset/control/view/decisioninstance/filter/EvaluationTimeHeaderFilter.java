@@ -53,7 +53,7 @@ public class EvaluationTimeHeaderFilter
         if (startTimeBefore != null) {
             ZoneId zoneId = this.evaluatedBefore.getZoneId();
 
-            decisionInstanceFilter.setEvaluatedBefore(componentHelper.convertCurrentEngineOffsetDateTimeFilterValue(startTimeBefore, zoneId));
+            decisionInstanceFilter.setEvaluatedBefore(componentHelper.toEngineDateTime(startTimeBefore, zoneId));
         } else {
             decisionInstanceFilter.setEvaluatedBefore(null);
         }
@@ -61,7 +61,7 @@ public class EvaluationTimeHeaderFilter
         if (startTimeAfter != null) {
             ZoneId zoneId = this.evaluatedAfter.getZoneId();
 
-            decisionInstanceFilter.setEvaluatedAfter(componentHelper.convertCurrentEngineOffsetDateTimeFilterValue(startTimeAfter, zoneId));
+            decisionInstanceFilter.setEvaluatedAfter(componentHelper.toEngineDateTime(startTimeAfter, zoneId));
         } else {
             decisionInstanceFilter.setEvaluatedAfter(null);
         }

@@ -5,6 +5,8 @@
 
 package io.flowset.control.facet.urlqueryparameters;
 
+import io.flowset.control.datatype.EngineDateTime;
+import io.flowset.control.service.engine.EngineDateTimeConverter;
 import com.google.common.collect.ImmutableMap;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.router.QueryParameters;
@@ -44,14 +46,17 @@ public class AllUserTaskListQueryParamBinder extends AbstractFilterUrlQueryParam
     protected final Runnable loadDelegate;
 
     protected final ProcessDefinitionService processDefinitionService;
+    protected final EngineDateTimeConverter engineDateTimeConverter;
     protected final JmixRadioButtonGroup<AssignmentFilterOption> assignmentTypeGroup;
     protected final JmixRadioButtonGroup<UserTaskStateFilterOption> stateTypeGroup;
     protected final JmixComboBox<ProcessDefinitionData> processComboBox;
 
     public AllUserTaskListQueryParamBinder(InstanceContainer<UserTaskFilter> filterDc, Runnable loadDelegate,
                                            ProcessDefinitionService processDefinitionService,
-                                           JmixFormLayout filterForm) {
+                                           JmixFormLayout filterForm,
+                                           EngineDateTimeConverter engineDateTimeConverter) {
         super();
+        this.engineDateTimeConverter = engineDateTimeConverter;
 
         this.filterDc = filterDc;
         this.loadDelegate = loadDelegate;
@@ -83,10 +88,10 @@ public class AllUserTaskListQueryParamBinder extends AbstractFilterUrlQueryParam
         UserTaskFilter item = this.filterDc.getItem();
 
         OffsetDateTime createdAfter = getOffsetDateTimeParam(queryParameters, CREATED_AFTER_PARAM);
-        item.setCreatedAfter(createdAfter);
+        item.setCreatedAfter(engineDateTimeConverter.toEngineDateTime(createdAfter));
 
         OffsetDateTime createdBefore = getOffsetDateTimeParam(queryParameters, CREATED_BEFORE_PARAM);
-        item.setCreatedBefore(createdBefore);
+        item.setCreatedBefore(engineDateTimeConverter.toEngineDateTime(createdBefore));
     }
 
     protected void updateGeneralFields(QueryParameters queryParameters) {
@@ -187,12 +192,20 @@ public class AllUserTaskListQueryParamBinder extends AbstractFilterUrlQueryParam
         addCreationDateFieldListeners(filterForm);
     }
 
+    /**
+     * The URL keeps the date as the user sees it, by the clock of Flowset Control, so that a saved link does not
+     * depend on the difference between the clocks of the engine and Flowset Control.
+     */
+    protected String convertEngineDateTimeParamValue(Object value) {
+        return convertOffsetDateTimeParamValue(engineDateTimeConverter.toUserDateTime((EngineDateTime) value));
+    }
+
     protected void addCreationDateFieldListeners(JmixFormLayout filterForm) {
         Component createdAfterField = filterForm.getComponent("createdAfterField");
-        addComponentValueChangeListener(createdAfterField, CREATED_AFTER_PARAM, o -> convertOffsetDateTimeParamValue((OffsetDateTime) o));
+        addComponentValueChangeListener(createdAfterField, CREATED_AFTER_PARAM, this::convertEngineDateTimeParamValue);
 
         Component createdBeforeField = filterForm.getComponent("createdBeforeField");
-        addComponentValueChangeListener(createdBeforeField, CREATED_BEFORE_PARAM, o -> convertOffsetDateTimeParamValue((OffsetDateTime) o));
+        addComponentValueChangeListener(createdBeforeField, CREATED_BEFORE_PARAM, this::convertEngineDateTimeParamValue);
     }
 
     protected void addGeneralFieldListeners(JmixFormLayout filterForm) {

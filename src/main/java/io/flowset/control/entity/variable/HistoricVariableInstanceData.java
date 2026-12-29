@@ -6,14 +6,12 @@
 package io.flowset.control.entity.variable;
 
 import io.flowset.control.annotation.EngineProperty;
-import io.flowset.control.datatype.EngineOffsetDateTimeDatatype;
+import io.flowset.control.datatype.EngineDateTime;
 import io.flowset.control.entity.engine.EngineFamily;
 import io.jmix.core.entity.annotation.JmixId;
 import io.jmix.core.metamodel.annotation.JmixEntity;
 import io.jmix.core.metamodel.annotation.JmixProperty;
-import io.jmix.core.metamodel.annotation.PropertyDatatype;
 
-import java.time.OffsetDateTime;
 
 @JmixEntity(annotatedPropertiesOnly = true)
 public class HistoricVariableInstanceData {
@@ -31,9 +29,8 @@ public class HistoricVariableInstanceData {
     @JmixProperty
     protected String taskId;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
     @JmixProperty
-    protected OffsetDateTime createTime;
+    protected EngineDateTime createTime;
 
     @JmixProperty
     protected VariableValueInfo valueInfo;
@@ -86,9 +83,8 @@ public class HistoricVariableInstanceData {
     protected String state;
 
     @EngineProperty(supportedFamilies = EngineFamily.CAMUNDA_7)
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
     @JmixProperty
-    protected OffsetDateTime removalTime;
+    protected EngineDateTime removalTime;
 
     @EngineProperty(supportedFamilies = EngineFamily.CAMUNDA_7)
     @JmixProperty
@@ -136,11 +132,11 @@ public class HistoricVariableInstanceData {
         this.taskId = taskId;
     }
 
-    public OffsetDateTime getCreateTime() {
+    public EngineDateTime getCreateTime() {
         return createTime;
     }
 
-    public void setCreateTime(OffsetDateTime createTime) {
+    public void setCreateTime(EngineDateTime createTime) {
         this.createTime = createTime;
     }
 
@@ -256,11 +252,11 @@ public class HistoricVariableInstanceData {
         this.state = state;
     }
 
-    public OffsetDateTime getRemovalTime() {
+    public EngineDateTime getRemovalTime() {
         return removalTime;
     }
 
-    public void setRemovalTime(OffsetDateTime removalTime) {
+    public void setRemovalTime(EngineDateTime removalTime) {
         this.removalTime = removalTime;
     }
 

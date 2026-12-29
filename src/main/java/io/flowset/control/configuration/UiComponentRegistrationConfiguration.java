@@ -13,6 +13,8 @@ import io.flowset.control.uicomponent.spinner.SpinnerLoader;
 import io.flowset.control.uicomponent.treedatagrid.ControlTreeDataGridLoader;
 import io.flowset.control.uicomponent.treedatagrid.NoClickTreeDataGridLoader;
 import io.flowset.control.uicomponent.treedatagrid.NoClickTreeGrid;
+import io.flowset.control.uicomponent.datetimepicker.EngineDateTimePicker;
+import io.jmix.flowui.component.datetimepicker.TypedDateTimePicker;
 import io.jmix.flowui.component.grid.DataGrid;
 import io.jmix.flowui.kit.component.codeeditor.JmixCodeEditor;
 import io.jmix.flowui.sys.registration.ComponentRegistration;
@@ -58,6 +60,14 @@ public class UiComponentRegistrationConfiguration {
         return ComponentRegistrationBuilder
                 .create(DataGrid.class)
                 .withComponentLoader("treeDataGrid", ControlTreeDataGridLoader.class)
+                .build();
+    }
+
+    @Bean
+    public ComponentRegistration engineDateTimePicker() {
+        return ComponentRegistrationBuilder
+                .create(EngineDateTimePicker.class)
+                .replaceComponent(TypedDateTimePicker.class)
                 .build();
     }
 

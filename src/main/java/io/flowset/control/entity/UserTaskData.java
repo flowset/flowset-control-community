@@ -6,13 +6,12 @@
 package io.flowset.control.entity;
 
 import io.flowset.control.annotation.EngineProperty;
-import io.flowset.control.datatype.EngineOffsetDateTimeDatatype;
+import io.flowset.control.datatype.EngineDateTime;
 import io.flowset.control.entity.engine.EngineFamily;
 import io.jmix.core.MetadataTools;
 import io.jmix.core.entity.annotation.JmixId;
 import io.jmix.core.metamodel.annotation.*;
 
-import java.time.OffsetDateTime;
 
 @JmixEntity(name = "bpm_UserTaskData")
 public class UserTaskData {
@@ -55,29 +54,23 @@ public class UserTaskData {
 
     protected Boolean suspended;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime startTime;
+    protected EngineDateTime startTime;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime createTime;
+    protected EngineDateTime createTime;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime dueDate;
+    protected EngineDateTime dueDate;
 
     @EngineProperty(supportedFamilies = EngineFamily.CAMUNDA_7)
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime followUpDate;
+    protected EngineDateTime followUpDate;
 
     protected String tenantId;
 
     protected String delegationState;
 
     @EngineProperty(supportedFamilies = EngineFamily.CAMUNDA_7)
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime lastUpdateDate;
+    protected EngineDateTime lastUpdateDate;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime endTime;
+    protected EngineDateTime endTime;
 
     protected String executionId;
 
@@ -89,32 +82,31 @@ public class UserTaskData {
 
     protected Long duration;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime removalTime;
+    protected EngineDateTime removalTime;
 
     protected String rootProcessInstanceId;
 
-    public OffsetDateTime getCreateTime() {
+    public EngineDateTime getCreateTime() {
         return createTime;
     }
 
-    public void setCreateTime(OffsetDateTime createTime) {
+    public void setCreateTime(EngineDateTime createTime) {
         this.createTime = createTime;
     }
 
-    public OffsetDateTime getStartTime() {
+    public EngineDateTime getStartTime() {
         return startTime;
     }
 
-    public OffsetDateTime getDueDate() {
+    public EngineDateTime getDueDate() {
         return dueDate;
     }
 
-    public OffsetDateTime getFollowUpDate() {
+    public EngineDateTime getFollowUpDate() {
         return followUpDate;
     }
 
-    public OffsetDateTime getLastUpdateDate() {
+    public EngineDateTime getLastUpdateDate() {
         return lastUpdateDate;
     }
 
@@ -262,19 +254,19 @@ public class UserTaskData {
         this.suspended = suspended;
     }
 
-    public void setStartTime(OffsetDateTime startTime) {
+    public void setStartTime(EngineDateTime startTime) {
         this.startTime = startTime;
     }
 
-    public void setDueDate(OffsetDateTime dueDate) {
+    public void setDueDate(EngineDateTime dueDate) {
         this.dueDate = dueDate;
     }
 
-    public void setFollowUpDate(OffsetDateTime followUpDate) {
+    public void setFollowUpDate(EngineDateTime followUpDate) {
         this.followUpDate = followUpDate;
     }
 
-    public void setLastUpdateDate(OffsetDateTime lastUpdateDate) {
+    public void setLastUpdateDate(EngineDateTime lastUpdateDate) {
         this.lastUpdateDate = lastUpdateDate;
     }
 
@@ -294,11 +286,11 @@ public class UserTaskData {
         this.delegationState = delegationState;
     }
 
-    public OffsetDateTime getEndTime() {
+    public EngineDateTime getEndTime() {
         return endTime;
     }
 
-    public void setEndTime(OffsetDateTime endTime) {
+    public void setEndTime(EngineDateTime endTime) {
         this.endTime = endTime;
     }
 
@@ -342,11 +334,11 @@ public class UserTaskData {
         this.duration = duration;
     }
 
-    public OffsetDateTime getRemovalTime() {
+    public EngineDateTime getRemovalTime() {
         return removalTime;
     }
 
-    public void setRemovalTime(OffsetDateTime removalTime) {
+    public void setRemovalTime(EngineDateTime removalTime) {
         this.removalTime = removalTime;
     }
 

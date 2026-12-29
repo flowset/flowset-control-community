@@ -17,6 +17,7 @@ import io.jmix.flowui.component.datetimepicker.TypedDateTimePicker;
 import io.jmix.flowui.component.grid.DataGridColumn;
 import io.jmix.flowui.model.InstanceContainer;
 
+import io.flowset.control.datatype.EngineDateTime;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -68,8 +69,8 @@ public class BatchStartTimeHeaderFilter extends BatchHeaderFilter implements Has
         final ComponentHelper componentHelper = applicationContext.getBean(ComponentHelper.class);
 
         BatchFilter filter = filterDc.getItem();
-        OffsetDateTime startedAfter = componentHelper.convertCurrentEngineOffsetDateTimeFilterValue(startedAfterField.getValue(), startedAfterField.getZoneId());
-        OffsetDateTime startedBefore = componentHelper.convertCurrentEngineOffsetDateTimeFilterValue(startedBeforeField.getValue(), startedBeforeField.getZoneId());
+        EngineDateTime startedAfter = componentHelper.toEngineDateTime(startedAfterField.getValue(), startedAfterField.getZoneId());
+        EngineDateTime startedBefore = componentHelper.toEngineDateTime(startedBeforeField.getValue(), startedBeforeField.getZoneId());
 
         filter.setStartedAfter(startedAfter);
         filter.setStartedBefore(startedBefore);

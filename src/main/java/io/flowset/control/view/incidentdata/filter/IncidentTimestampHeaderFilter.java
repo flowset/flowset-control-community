@@ -68,7 +68,7 @@ public class IncidentTimestampHeaderFilter extends IncidentHeaderFilter implemen
         LocalDateTime dateBefore = this.timestampBeforeField.getValue();
         if (dateBefore != null) {
             ZoneId zoneId = this.timestampBeforeField.getZoneId();
-            incidentFilter.setIncidentTimestampBefore(componentHelper.convertCurrentEngineOffsetDateTimeFilterValue(dateBefore, zoneId));
+            incidentFilter.setIncidentTimestampBefore(componentHelper.toEngineDateTime(dateBefore, zoneId));
         } else {
             incidentFilter.setIncidentTimestampBefore(null);
         }
@@ -76,7 +76,7 @@ public class IncidentTimestampHeaderFilter extends IncidentHeaderFilter implemen
         LocalDateTime dateAfter = this.timestampAfterField.getValue();
         if (dateAfter != null) {
             ZoneId zoneId = this.timestampAfterField.getZoneId();
-            incidentFilter.setIncidentTimestampAfter(componentHelper.convertCurrentEngineOffsetDateTimeFilterValue(dateAfter, zoneId));
+            incidentFilter.setIncidentTimestampAfter(componentHelper.toEngineDateTime(dateAfter, zoneId));
         } else {
             incidentFilter.setIncidentTimestampAfter(null);
         }

@@ -169,7 +169,7 @@ public class JobsTabFragment extends Fragment<VerticalLayout> {
 
     @Install(to = "runtimeJobsGrid.createTime", subject = "tooltipGenerator")
     protected String runtimeJobsGridCreateTimeTooltipGenerator(final JobData jobData) {
-        return componentHelper.formatCurrentEngineOffsetDateTime(jobData.getCreateTime());
+        return componentHelper.formatEngineDateTime(jobData.getCreateTime());
     }
 
     @Supply(to = "runtimeJobsGrid.jobId", subject = "renderer")

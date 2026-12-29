@@ -5,6 +5,7 @@
 
 package io.flowset.control.service.processinstance.impl;
 
+import io.flowset.control.datatype.EngineDateTime;
 import feign.FeignException;
 import feign.utils.ExceptionUtils;
 import io.flowset.control.entity.batch.BatchData;
@@ -506,8 +507,8 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
                 .processInstanceId(responseModel.getProcessInstanceId())
                 .singleResult();
         if (historicProcessInstance != null) {
-            processInstanceData.setEndTime(dateToOffsetDateTime(historicProcessInstance.getEndTime()));
-            processInstanceData.setStartTime(dateToOffsetDateTime(historicProcessInstance.getStartTime()));
+            processInstanceData.setEndTime(EngineDateTime.of(historicProcessInstance.getEndTime()));
+            processInstanceData.setStartTime(EngineDateTime.of(historicProcessInstance.getStartTime()));
             processInstanceData.setProcessDefinitionName(historicProcessInstance.getProcessDefinitionName());
             processInstanceData.setBusinessKey(historicProcessInstance.getBusinessKey());
             processInstanceData.setDeleteReason(historicProcessInstance.getDeleteReason());
@@ -542,13 +543,5 @@ public class Camunda7ProcessInstanceServiceImpl implements ProcessInstanceServic
                 .listPage(0, activeInstanceIds.size());
 
         return instancesWithIncidents.stream().map(ProcessInstance::getId).toList();
-    }
-
-    OffsetDateTime dateToOffsetDateTime(Date value) {
-        if (value == null) {
-            return null;
-        }
-
-        return value.toInstant().atOffset(ZoneOffset.UTC);
     }
 }

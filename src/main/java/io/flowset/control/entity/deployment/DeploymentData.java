@@ -6,15 +6,13 @@
 package io.flowset.control.entity.deployment;
 
 import io.flowset.control.annotation.EngineProperty;
-import io.flowset.control.datatype.EngineOffsetDateTimeDatatype;
+import io.flowset.control.datatype.EngineDateTime;
 import io.flowset.control.entity.engine.EngineFamily;
 import io.jmix.core.entity.annotation.JmixId;
 import io.jmix.core.metamodel.annotation.InstanceName;
 import io.jmix.core.metamodel.annotation.JmixEntity;
 import io.jmix.core.metamodel.annotation.JmixProperty;
-import io.jmix.core.metamodel.annotation.PropertyDatatype;
 
-import java.time.OffsetDateTime;
 
 @JmixEntity
 public class DeploymentData {
@@ -31,8 +29,7 @@ public class DeploymentData {
     @InstanceName
     protected String name;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime deploymentTime;
+    protected EngineDateTime deploymentTime;
 
     protected String tenantId;
 
@@ -44,11 +41,11 @@ public class DeploymentData {
         this.tenantId = tenantId;
     }
 
-    public OffsetDateTime getDeploymentTime() {
+    public EngineDateTime getDeploymentTime() {
         return deploymentTime;
     }
 
-    public void setDeploymentTime(OffsetDateTime deploymentTime) {
+    public void setDeploymentTime(EngineDateTime deploymentTime) {
         this.deploymentTime = deploymentTime;
     }
 

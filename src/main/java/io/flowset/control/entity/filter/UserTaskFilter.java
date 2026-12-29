@@ -5,13 +5,11 @@
 
 package io.flowset.control.entity.filter;
 
-import io.flowset.control.datatype.EngineOffsetDateTimeDatatype;
+import io.flowset.control.datatype.EngineDateTime;
 import io.jmix.core.entity.annotation.JmixGeneratedValue;
 import io.jmix.core.entity.annotation.JmixId;
 import io.jmix.core.metamodel.annotation.JmixEntity;
-import io.jmix.core.metamodel.annotation.PropertyDatatype;
 
-import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @JmixEntity
@@ -32,11 +30,9 @@ public class UserTaskFilter {
 
     protected String assigneeLike;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime createdAfter;
+    protected EngineDateTime createdAfter;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime createdBefore;
+    protected EngineDateTime createdBefore;
 
     protected Boolean assigned;
 
@@ -84,19 +80,19 @@ public class UserTaskFilter {
     }
 
 
-    public OffsetDateTime getCreatedBefore() {
+    public EngineDateTime getCreatedBefore() {
         return createdBefore;
     }
 
-    public void setCreatedBefore(OffsetDateTime createdBefore) {
+    public void setCreatedBefore(EngineDateTime createdBefore) {
         this.createdBefore = createdBefore;
     }
 
-    public OffsetDateTime getCreatedAfter() {
+    public EngineDateTime getCreatedAfter() {
         return createdAfter;
     }
 
-    public void setCreatedAfter(OffsetDateTime createdAfter) {
+    public void setCreatedAfter(EngineDateTime createdAfter) {
         this.createdAfter = createdAfter;
     }
 

@@ -22,7 +22,7 @@ import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.Optional;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = EngineDateTimeMapper.class)
 public abstract class ProcessInstanceMapper {
     @Autowired
     Metadata metadata;
@@ -49,11 +49,6 @@ public abstract class ProcessInstanceMapper {
     @Mapping(target = "internallyTerminated", ignore = true)
     @Mapping(target = "deleteReason", source = "deleteReason")
     public abstract ProcessInstanceData fromHistoryProcessInstanceDto(HistoricProcessInstanceDto source);
-
-    @Nullable
-    protected Date offsetDateTimeToDate(@Nullable OffsetDateTime offsetDateTime) {
-        return Optional.ofNullable(offsetDateTime).map(value -> Date.from(value.toInstant())).orElse(null);
-    }
 
     @AfterMapping
     protected void afterHistoricProcessInstanceMapping(@MappingTarget ProcessInstanceData processInstanceData, HistoricProcessInstanceDto sourceDto) {

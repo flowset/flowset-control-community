@@ -30,6 +30,7 @@ import io.flowset.control.entity.variable.HistoricVariableInstanceData;
 import io.flowset.control.service.variable.VariableLoadContext;
 import io.flowset.control.service.variable.VariableService;
 import io.flowset.control.view.processinstance.event.HistoryVariableCountUpdateEvent;
+import io.flowset.control.view.util.VariableValueFormatter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.jspecify.annotations.Nullable;
 
@@ -40,6 +41,8 @@ import static io.jmix.flowui.component.UiComponentUtils.getCurrentView;
 
 @FragmentDescriptor("history-variables-tab-fragment.xml")
 public class HistoryVariablesTabFragment extends Fragment<VerticalLayout> implements HasRefresh {
+    @Autowired
+    protected VariableValueFormatter variableValueFormatter;
     @Autowired
     protected VariableService variableService;
     @Autowired
@@ -126,10 +129,7 @@ public class HistoryVariablesTabFragment extends Fragment<VerticalLayout> implem
 
     @Nullable
     protected String getVariableValueColumnText(HistoricVariableInstanceData variableInstance) {
-        if (variableInstance.getValue() != null) {
-            return variableInstance.getValue().toString();
-        }
-        return null;
+        return variableValueFormatter.format(variableInstance.getType(), variableInstance.getValue());
     }
 
     protected void setVariablesDefaultSort() {

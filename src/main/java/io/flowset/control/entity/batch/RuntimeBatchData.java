@@ -5,16 +5,14 @@
 
 package io.flowset.control.entity.batch;
 
-import io.flowset.control.datatype.EngineOffsetDateTimeDatatype;
+import io.flowset.control.datatype.EngineDateTime;
 import io.jmix.core.entity.annotation.JmixId;
 import io.jmix.core.metamodel.annotation.JmixEntity;
 import io.jmix.core.metamodel.annotation.JmixProperty;
-import io.jmix.core.metamodel.annotation.PropertyDatatype;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.BooleanUtils;
 
-import java.time.OffsetDateTime;
 
 @JmixEntity
 @Getter
@@ -46,11 +44,9 @@ public class RuntimeBatchData {
 
     protected String createUserId;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime startTime;
+    protected EngineDateTime startTime;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime executionStartTime;
+    protected EngineDateTime executionStartTime;
 
     @JmixProperty
     public BatchState getState() {

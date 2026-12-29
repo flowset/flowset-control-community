@@ -5,6 +5,7 @@
 
 package io.flowset.control.util;
 
+import io.flowset.control.datatype.EngineDateTime;
 import io.jmix.core.Sort;
 import io.flowset.control.entity.filter.DeploymentFilter;
 import io.flowset.control.entity.filter.DecisionDefinitionFilter;
@@ -99,10 +100,10 @@ public class QueryUtils {
             queryDto.incidentStatus(HistoricProcessInstanceQueryDto.IncidentStatusEnum.OPEN);
         });
 
-        addIfNotNull(filter.getStartTimeAfter(), queryDto::startedAfter);
-        addIfNotNull(filter.getStartTimeBefore(), queryDto::startedBefore);
-        addIfNotNull(filter.getEndTimeAfter(), queryDto::finishedAfter);
-        addIfNotNull(filter.getEndTimeBefore(), queryDto::finishedBefore);
+        addIfNotNull(EngineDateTime.unwrap(filter.getStartTimeAfter()), queryDto::startedAfter);
+        addIfNotNull(EngineDateTime.unwrap(filter.getStartTimeBefore()), queryDto::startedBefore);
+        addIfNotNull(EngineDateTime.unwrap(filter.getEndTimeAfter()), queryDto::finishedAfter);
+        addIfNotNull(EngineDateTime.unwrap(filter.getEndTimeBefore()), queryDto::finishedBefore);
         addIfNotEmpty(filter.getActiveActivityIdIn(), queryDto::activeActivityIdIn);
     }
 

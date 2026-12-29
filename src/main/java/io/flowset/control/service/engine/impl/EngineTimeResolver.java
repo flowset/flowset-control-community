@@ -92,16 +92,17 @@ public class EngineTimeResolver {
      */
     public <T> ResponseEntity<T> registerEngineTime(UUID engineId, Supplier<ResponseEntity<T>> requestBody) {
         try {
-            long requestTime = System.currentTimeMillis();
+            long requestMonotonicTimeInMillis = System.nanoTime() / 1_000_000;
             ResponseEntity<T> responseEntity = requestBody.get();
-            long retrieveTime = System.currentTimeMillis();
+            long retrieveMonotonicTimeInMillis = System.nanoTime() / 1_000_000;
+            long rttInMillis = (retrieveMonotonicTimeInMillis - requestMonotonicTimeInMillis);
 
-            long rtt = (retrieveTime - requestTime);
-            long engineServerDate = responseEntity.getHeaders().getDate();
+            long retrieveSystemTimeInMillis = System.currentTimeMillis();
+            long engineServerDateInMillis = responseEntity.getHeaders().getDate();
             records.put(engineId, new OffsetRecord(
-                    computeOffsetInMillis(engineServerDate, rtt, retrieveTime),
-                    rtt,
-                    retrieveTime,
+                    computeOffsetInMillis(engineServerDateInMillis, rttInMillis, retrieveSystemTimeInMillis),
+                    rttInMillis,
+                    retrieveSystemTimeInMillis,
                     engineProperties.getOffsetLifetimeInMillis()
             ));
             return responseEntity;
@@ -211,16 +212,16 @@ public class EngineTimeResolver {
     /**
      * Compute server offset.
      *
-     * @param engineServerDate server system date from header (truncated to seconds)
+     * @param engineServerDateInMs server system date from header (truncated to seconds)
      * @param rttInMs          computed rtt in ms
      * @param retrieveTimeInMs retrieveTime in ms
      * @return server offset
      */
-    protected long computeOffsetInMillis(long engineServerDate, long rttInMs, long retrieveTimeInMs) {
+    protected long computeOffsetInMillis(long engineServerDateInMs, long rttInMs, long retrieveTimeInMs) {
         long truncatedRetrieveTimeInMs = Instant.ofEpochMilli(retrieveTimeInMs).truncatedTo(ChronoUnit.SECONDS).toEpochMilli();
         long truncatedRtt = Duration.ofMillis(rttInMs).truncatedTo(ChronoUnit.SECONDS).toMillis();
 
-        return engineServerDate + (truncatedRtt / 2) - truncatedRetrieveTimeInMs;
+        return engineServerDateInMs + (truncatedRtt / 2) - truncatedRetrieveTimeInMs;
     }
 
     /**

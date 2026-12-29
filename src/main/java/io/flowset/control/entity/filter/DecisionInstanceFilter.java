@@ -5,15 +5,13 @@
 
 package io.flowset.control.entity.filter;
 
-import io.flowset.control.datatype.EngineOffsetDateTimeDatatype;
+import io.flowset.control.datatype.EngineDateTime;
 import io.jmix.core.entity.annotation.JmixGeneratedValue;
 import io.jmix.core.entity.annotation.JmixId;
 import io.jmix.core.metamodel.annotation.JmixEntity;
-import io.jmix.core.metamodel.annotation.PropertyDatatype;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @JmixEntity
@@ -39,9 +37,7 @@ public class DecisionInstanceFilter {
 
     protected String activityId;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime evaluatedAfter;
+    protected EngineDateTime evaluatedAfter;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime evaluatedBefore;
+    protected EngineDateTime evaluatedBefore;
 }

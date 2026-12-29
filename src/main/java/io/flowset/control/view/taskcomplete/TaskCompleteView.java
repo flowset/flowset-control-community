@@ -22,6 +22,7 @@ import io.jmix.flowui.kit.action.ActionPerformedEvent;
 import io.jmix.flowui.model.CollectionContainer;
 import io.jmix.flowui.view.*;
 import org.apache.commons.lang3.StringUtils;
+import io.flowset.control.view.util.VariableValueFormatter;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Objects;
@@ -30,6 +31,8 @@ import java.util.Objects;
 @ViewDescriptor(path = "task-complete-view.xml")
 @DialogMode(width = "50em")
 public class TaskCompleteView extends StandardView {
+    @Autowired
+    protected VariableValueFormatter variableValueFormatter;
 
     @Autowired
     protected UserTaskService userTaskService;
@@ -54,7 +57,7 @@ public class TaskCompleteView extends StandardView {
 
     @Supply(to = "variablesGrid.value", subject = "renderer")
     public Renderer<VariableInstanceData> variableValueRenderer() {
-        return new TextRenderer<>(e -> e.getValue() != null ? e.getValue().toString() : null);
+        return new TextRenderer<>(e -> variableValueFormatter.format(e.getType(), e.getValue()));
     }
 
     @Subscribe("completeTaskAction")

@@ -60,7 +60,7 @@ class EngineZoneOffsetResolverTest {
         engineService = mock(EngineService.class);
         when(engineService.findEngineByUuid(engineId)).thenReturn(engine);
 
-        EngineProperties engineProperties = new EngineProperties(null, "Camunda", null, 10_000L, 3_600_000L, 300_000L);
+        EngineProperties engineProperties = new EngineProperties(null, "Camunda", null, 10_000L, 3_600_000L, 300_000L, 2_000L);
         EngineConnectionCheckProperties checkProperties = new EngineConnectionCheckProperties(30, 1000, 1000, 1, 100);
 
         EngineOperationServiceProvider engineOperationServiceProvider = mock(EngineOperationServiceProvider.class);

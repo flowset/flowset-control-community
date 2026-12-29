@@ -6,14 +6,13 @@
 package io.flowset.control.entity.processinstance;
 
 import io.flowset.control.annotation.EngineProperty;
-import io.flowset.control.datatype.EngineOffsetDateTimeDatatype;
+import io.flowset.control.datatype.EngineDateTime;
 import io.flowset.control.entity.engine.EngineFamily;
 import io.jmix.core.MetadataTools;
 import io.jmix.core.metamodel.annotation.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.OffsetDateTime;
 
 @Getter
 @Setter
@@ -35,11 +34,9 @@ public class ProcessInstanceData extends RuntimeProcessInstanceData {
 
     protected String superProcessInstanceId;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime endTime;
+    protected EngineDateTime endTime;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime startTime;
+    protected EngineDateTime startTime;
 
     protected Boolean complete = false;
 

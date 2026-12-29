@@ -9,6 +9,8 @@ import com.google.common.collect.ImmutableMap;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.router.QueryParameters;
 import io.flowset.control.entity.filter.DeploymentFilter;
+import io.flowset.control.datatype.EngineDateTime;
+import io.flowset.control.service.engine.EngineDateTimeConverter;
 import io.jmix.flowui.component.datetimepicker.TypedDateTimePicker;
 import io.jmix.flowui.component.formlayout.JmixFormLayout;
 import io.jmix.flowui.component.textfield.TypedTextField;
@@ -30,22 +32,33 @@ public class DeploymentListQueryParamBinder extends AbstractFilterUrlQueryParamB
     protected final Runnable loadDelegate;
 
     protected TypedTextField<String> nameField;
-    protected TypedDateTimePicker<OffsetDateTime> deployedAfterField;
-    protected TypedDateTimePicker<OffsetDateTime> deployedBeforeField;
+    protected final EngineDateTimeConverter engineDateTimeConverter;
+    protected TypedDateTimePicker<EngineDateTime> deployedAfterField;
+    protected TypedDateTimePicker<EngineDateTime> deployedBeforeField;
 
     public DeploymentListQueryParamBinder(InstanceContainer<DeploymentFilter> filterDc,
-                                          Runnable loadDelegate, JmixFormLayout formLayout) {
+                                          Runnable loadDelegate, JmixFormLayout formLayout,
+                                          EngineDateTimeConverter engineDateTimeConverter) {
         super();
+        this.engineDateTimeConverter = engineDateTimeConverter;
         this.filterDc = filterDc;
         this.loadDelegate = loadDelegate;
 
         this.nameField = (TypedTextField<String>) formLayout.getOwnComponent("nameField");
-        this.deployedAfterField = (TypedDateTimePicker<OffsetDateTime>) formLayout.getOwnComponent("deploymentAfterField");
-        this.deployedBeforeField = (TypedDateTimePicker<OffsetDateTime>) formLayout.getOwnComponent("deploymentBeforeField");
+        this.deployedAfterField = (TypedDateTimePicker<EngineDateTime>) formLayout.getOwnComponent("deploymentAfterField");
+        this.deployedBeforeField = (TypedDateTimePicker<EngineDateTime>) formLayout.getOwnComponent("deploymentBeforeField");
 
         addComponentValueChangeListener(nameField, NAME_PARAM, o -> (String) o);
-        addComponentValueChangeListener(deployedAfterField, DEPLOYED_AFTER_PARAM, o -> convertOffsetDateTimeParamValue((OffsetDateTime) o));
-        addComponentValueChangeListener(deployedBeforeField, DEPLOYED_BEFORE_PARAM, o -> convertOffsetDateTimeParamValue((OffsetDateTime) o));
+        addComponentValueChangeListener(deployedAfterField, DEPLOYED_AFTER_PARAM, this::convertEngineDateTimeParamValue);
+        addComponentValueChangeListener(deployedBeforeField, DEPLOYED_BEFORE_PARAM, this::convertEngineDateTimeParamValue);
+    }
+
+    /**
+     * The URL keeps the date as the user sees it, by the clock of Flowset Control, so that a saved link does not
+     * depend on the difference between the clocks of the engine and Flowset Control.
+     */
+    protected String convertEngineDateTimeParamValue(Object value) {
+        return convertOffsetDateTimeParamValue(engineDateTimeConverter.toUserDateTime((EngineDateTime) value));
     }
 
     @Override
@@ -69,10 +82,10 @@ public class DeploymentListQueryParamBinder extends AbstractFilterUrlQueryParamB
         deploymentFilter.setNameLike(nameParam);
 
         OffsetDateTime deployedAfter = getOffsetDateTimeParam(queryParameters, DEPLOYED_AFTER_PARAM);
-        deploymentFilter.setDeploymentAfter(deployedAfter);
+        deploymentFilter.setDeploymentAfter(engineDateTimeConverter.toEngineDateTime(deployedAfter));
 
         OffsetDateTime deployedBefore = getOffsetDateTimeParam(queryParameters, DEPLOYED_BEFORE_PARAM);
-        deploymentFilter.setDeploymentBefore(deployedBefore);
+        deploymentFilter.setDeploymentBefore(engineDateTimeConverter.toEngineDateTime(deployedBefore));
 
         this.loadDelegate.run();
     }

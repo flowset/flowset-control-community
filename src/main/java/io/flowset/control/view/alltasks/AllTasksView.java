@@ -6,6 +6,8 @@
 package io.flowset.control.view.alltasks;
 
 
+import io.flowset.control.datatype.EngineDateTime;
+import io.flowset.control.service.engine.EngineDateTimeConverter;
 import com.vaadin.flow.component.AbstractField;
 import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -74,6 +76,8 @@ public class AllTasksView extends AbstractListViewWithDelayedLoad<UserTaskData> 
 
     @Autowired
     protected Metadata metadata;
+    @Autowired
+    protected EngineDateTimeConverter engineDateTimeConverter;
     @ViewComponent
     protected MessageBundle messageBundle;
     @Autowired
@@ -120,9 +124,9 @@ public class AllTasksView extends AbstractListViewWithDelayedLoad<UserTaskData> 
     @ViewComponent
     protected JmixRadioButtonGroup<AssignmentFilterOption> assignmentTypeGroup;
     @ViewComponent
-    protected TypedDateTimePicker<OffsetDateTime> createdBeforeField;
+    protected TypedDateTimePicker<EngineDateTime> createdBeforeField;
     @ViewComponent
-    protected TypedDateTimePicker<OffsetDateTime> createdAfterField;
+    protected TypedDateTimePicker<EngineDateTime> createdAfterField;
     @ViewComponent
     protected TypedTextField<String> assigneeField;
     @ViewComponent
@@ -379,7 +383,7 @@ public class AllTasksView extends AbstractListViewWithDelayedLoad<UserTaskData> 
 
     protected void registerQueryParamBinders() {
         queryParamBinder = new AllUserTaskListQueryParamBinder(userTaskFilterDc, this::startLoadData,
-                processDefinitionService, filterFormLayout);
+                processDefinitionService, filterFormLayout, engineDateTimeConverter);
         urlQueryParameters.registerBinder(queryParamBinder);
         registerPaginationParameterBinder(tasksPagination);
     }

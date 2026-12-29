@@ -14,6 +14,7 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 import io.flowset.control.entity.variable.CamundaVariableType;
 import io.flowset.control.entity.variable.HistoricVariableInstanceData;
+import io.flowset.control.security.UserTimeZoneResolver;
 import io.flowset.control.service.variable.VariableService;
 import io.flowset.control.service.variable.VariableUtils;
 import io.jmix.core.LoadContext;
@@ -35,6 +36,8 @@ import java.util.Date;
 @DialogMode(minWidth = "30em", maxWidth = "60em")
 public class HistoricVariableInstanceDataDetailView extends StandardDetailView<HistoricVariableInstanceData> {
 
+    @Autowired
+    protected UserTimeZoneResolver userTimeZoneResolver;
     @Autowired
     protected VariableService variableService;
     @ViewComponent
@@ -148,6 +151,7 @@ public class HistoricVariableInstanceDataDetailView extends StandardDetailView<H
     protected TypedDateTimePicker<Date> createDateField() {
         TypedDateTimePicker<Date> component = uiComponents.create(TypedDateTimePicker.class);
         component.setDatatype(datatypeRegistry.get(Date.class));
+        component.setZoneId(userTimeZoneResolver.getTimeZone().toZoneId());
         component.setReadOnly(true);
         component.setTypedValue((Date) VariableUtils.parseDateValue(getEditedEntity().getValue()));
         return component;

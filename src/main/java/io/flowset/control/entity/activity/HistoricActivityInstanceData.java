@@ -5,16 +5,14 @@
 
 package io.flowset.control.entity.activity;
 
-import io.flowset.control.datatype.EngineOffsetDateTimeDatatype;
+import io.flowset.control.datatype.EngineDateTime;
 import io.jmix.core.entity.annotation.JmixId;
 import io.jmix.core.metamodel.annotation.InstanceName;
 import io.jmix.core.metamodel.annotation.JmixEntity;
 import io.jmix.core.metamodel.annotation.JmixProperty;
-import io.jmix.core.metamodel.annotation.PropertyDatatype;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
-import java.time.OffsetDateTime;
 
 @JmixEntity
 public class HistoricActivityInstanceData {
@@ -44,13 +42,11 @@ public class HistoricActivityInstanceData {
 
     protected String assignee;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
     @Temporal(TemporalType.TIMESTAMP)
-    protected OffsetDateTime startTime;
+    protected EngineDateTime startTime;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
     @Temporal(TemporalType.TIMESTAMP)
-    protected OffsetDateTime endTime;
+    protected EngineDateTime endTime;
 
     protected Long durationInMillis;
 
@@ -162,19 +158,19 @@ public class HistoricActivityInstanceData {
         this.assignee = assignee;
     }
 
-    public OffsetDateTime getStartTime() {
+    public EngineDateTime getStartTime() {
         return startTime;
     }
 
-    public void setStartTime(OffsetDateTime startTime) {
+    public void setStartTime(EngineDateTime startTime) {
         this.startTime = startTime;
     }
 
-    public OffsetDateTime getEndTime() {
+    public EngineDateTime getEndTime() {
         return endTime;
     }
 
-    public void setEndTime(OffsetDateTime endTime) {
+    public void setEndTime(EngineDateTime endTime) {
         this.endTime = endTime;
     }
 

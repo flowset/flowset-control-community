@@ -5,16 +5,14 @@
 
 package io.flowset.control.entity;
 
-import io.flowset.control.datatype.EngineOffsetDateTimeDatatype;
+import io.flowset.control.datatype.EngineDateTime;
 import io.jmix.core.entity.annotation.JmixId;
 import io.jmix.core.metamodel.annotation.JmixEntity;
 import io.jmix.core.metamodel.annotation.JmixProperty;
-import io.jmix.core.metamodel.annotation.PropertyDatatype;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 import org.apache.commons.lang3.BooleanUtils;
 
-import java.time.OffsetDateTime;
 
 @JmixEntity
 public class ExternalTaskData {
@@ -30,9 +28,8 @@ public class ExternalTaskData {
 
     protected String errorMessage;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
     @Temporal(TemporalType.TIMESTAMP)
-    protected OffsetDateTime lockExpirationTime;
+    protected EngineDateTime lockExpirationTime;
 
     protected String processDefinitionId;
 
@@ -52,11 +49,11 @@ public class ExternalTaskData {
 
     protected String businessKey;
 
-    public void setLockExpirationTime(OffsetDateTime lockExpirationTime) {
+    public void setLockExpirationTime(EngineDateTime lockExpirationTime) {
         this.lockExpirationTime = lockExpirationTime;
     }
 
-    public OffsetDateTime getLockExpirationTime() {
+    public EngineDateTime getLockExpirationTime() {
         return lockExpirationTime;
     }
 

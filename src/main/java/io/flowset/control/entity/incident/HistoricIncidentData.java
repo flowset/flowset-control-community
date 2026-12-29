@@ -5,14 +5,12 @@
 
 package io.flowset.control.entity.incident;
 
-import io.flowset.control.datatype.EngineOffsetDateTimeDatatype;
+import io.flowset.control.datatype.EngineDateTime;
 import io.jmix.core.entity.annotation.JmixId;
 import io.jmix.core.metamodel.annotation.JmixEntity;
-import io.jmix.core.metamodel.annotation.PropertyDatatype;
 import org.apache.commons.lang3.Strings;
 import org.camunda.bpm.engine.runtime.Incident;
 
-import java.time.OffsetDateTime;
 
 @JmixEntity
 public class HistoricIncidentData {
@@ -30,11 +28,9 @@ public class HistoricIncidentData {
 
     protected String processInstanceId;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime createTime;
+    protected EngineDateTime createTime;
 
-    @PropertyDatatype(value = EngineOffsetDateTimeDatatype.DATATYPE_NAME)
-    protected OffsetDateTime endTime;
+    protected EngineDateTime endTime;
 
     protected Boolean open;
 
@@ -96,19 +92,19 @@ public class HistoricIncidentData {
         this.open = open;
     }
 
-    public void setEndTime(OffsetDateTime endTime) {
+    public void setEndTime(EngineDateTime endTime) {
         this.endTime = endTime;
     }
 
-    public OffsetDateTime getEndTime() {
+    public EngineDateTime getEndTime() {
         return endTime;
     }
 
-    public void setCreateTime(OffsetDateTime createTime) {
+    public void setCreateTime(EngineDateTime createTime) {
         this.createTime = createTime;
     }
 
-    public OffsetDateTime getCreateTime() {
+    public EngineDateTime getCreateTime() {
         return createTime;
     }
 
